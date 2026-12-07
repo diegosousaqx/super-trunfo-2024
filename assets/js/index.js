@@ -27,11 +27,26 @@ const COMPUTER_PICK_DELAY_MS = 900; // pause so the player sees the computer's p
 const ATTRIBUTES = ["attack", "agility", "defense"];
 
 const DIALOG_TITLES = {
-	win: "Wow! You've won!",
-	lose: "Sorry, you lost.",
-	tie: "It's a tie! Cards go to the pot.",
-	defeat: "You've been defeated...",
-	winner: "Congratulations! You're the winner!"
+	win: "You Won The Round",
+	lose: "CPU Won The Round",
+	tie: "Stalemate — Cards To Pot",
+	defeat: `Defeat — ${POINTS_TO_WIN} Points`,
+	winner: `Victory — ${POINTS_TO_WIN} Points`
+};
+
+// Outcome icon per the result-dialog mockup (§8). Finals hide the
+// icon — the blood splatter takes its place behind the title.
+const DIALOG_ICONS = {
+	win: "check_circle",
+	lose: "dangerous",
+	tie: "layers"
+};
+
+// Final-dialog quote (§8 mockup). The victory line is the mockup's
+// own text; the defeat line matches it in tone.
+const DIALOG_QUOTES = {
+	winner: "You survived Raccoon City's worst.",
+	defeat: "Raccoon City claims another."
 };
 
 const DIALOG_CONTENT_TYPES = {
@@ -426,14 +441,23 @@ const listDeckComputer = document.querySelector(".computer-deck ul");
 const templateItem = document.getElementById("template-deck");
 const displayPointsUser = document.getElementById("pt-user");
 const displayPointsComputer = document.getElementById("pt-computer");
-const remainsUser = document.querySelector("[data-remains-cards='user']");
-const remainsComputer = document.querySelector("[data-remains-cards='computer']");
+const remainsUserSpans = document.querySelectorAll("[data-remains-cards='user']");
+const remainsComputerSpans = document.querySelectorAll("[data-remains-cards='computer']");
 const computerAttributeSpans = document.querySelectorAll("[data-attr='computer']");
 const userAttributeSpans = document.querySelectorAll("[data-attr='user']");
 const computerAttributeItems = document.querySelectorAll(".attr-computer");
 const radios = document.querySelectorAll("input[name='rad-attr']");
 const dialog = document.getElementById("dialogWinLose");
 const dialogTitle = document.getElementById("dialog-title");
+const dialogSubtitle = document.getElementById("dialog-subtitle");
+const dialogEyebrow = document.getElementById("dialog-eyebrow");
+const dialogIcon = document.getElementById("dialog-icon");
+const dialogDetail = document.getElementById("dialog-detail");
+const dialogSplatter = document.getElementById("dialog-splatter");
+const potChipDesktop = document.getElementById("pot-chip-desktop");
+const potChipMobile = document.getElementById("pot-chip-mobile");
+const pickChipUser = document.getElementById("pick-chip-user");
+const pickChipComputer = document.getElementById("pick-chip-computer");
 const turnIndicator = document.getElementById("turn-indicator");
 const dialogContent = document.querySelector(".dialog__content");
 const dialogBackdrop = document.querySelector(".backdrop");
@@ -452,6 +476,7 @@ const menu = document.getElementById("initial-menu");
 const cardFlipAudio = document.getElementById("audio-flip");
 const mainThemeMusic = document.getElementById("main-music");
 const btnToggleMusic = document.getElementById("btn-toggle-music");
+const musicIcon = document.getElementById("music-on");
 const musicStateText = document.getElementById("music-state-text");
 const attrHoverAudio = document.getElementById("audio-hover");
 
@@ -487,18 +512,44 @@ const disableElement = (element) => element.setAttribute("disabled", "true");
 function updatePointsDisplay() {
 	displayPointsUser.textContent = String(state.pointsUser);
 	displayPointsComputer.textContent = String(state.pointsComputer);
+	// The leader's number gets the moss tint (§8); tied scores stay bone.
+	displayPointsUser.classList.toggle(
+		"score-strip__number--leading",
+		state.pointsUser > state.pointsComputer
+	);
+	displayPointsComputer.classList.toggle(
+		"score-strip__number--leading",
+		state.pointsComputer > state.pointsUser
+	);
 }
 
 // Who picks the attribute this round, and how many cards the pot holds.
+// The pot lives in its own chip (VS divider on desktop, score strip on
+// mobile); the turn line only names the picker (and the selected
+// attribute, on the player's turn).
 function updateTurnIndicator() {
-	const potText =
-		state.pot.length > 0
-			? ` · Pot: ${state.pot.length} card${state.pot.length === 1 ? "" : "s"}`
-			: "";
+	const selected = state.picker === "user" ? getAttributeSelected() : null;
+	const selectedText = selected
+		? ` (${selected.charAt(0).toUpperCase() + selected.slice(1)} selected)`
+		: "";
 	turnIndicator.textContent =
 		state.picker === "user"
-			? `Your turn — pick an attribute${potText}`
-			: `Computer's turn — picking…${potText}`;
+			? `Your turn — pick an attribute${selectedText}`
+			: `Computer's turn — picking…`;
+
+	// Pot chips: hidden while the pot is empty.
+	const potText = `Pot: ${state.pot.length}`;
+	[potChipDesktop, potChipMobile].forEach((chip) => {
+		if (!chip) return;
+		chip.hidden = state.pot.length === 0;
+		chip.querySelector(".pot-chip__text").textContent = potText;
+	});
+
+	// "Picks next" marker lives on the picking side's rail (§7.3).
+	pickChipUser.textContent = state.picker === "user" ? "Picks next" : "Waiting";
+	pickChipComputer.textContent = state.picker === "computer" ? "Picks next" : "Waiting";
+	pickChipUser.classList.toggle("pick-chip--active", state.picker === "user");
+	pickChipComputer.classList.toggle("pick-chip--active", state.picker === "computer");
 }
 
 function setRadiosEnabled(enabled) {
@@ -540,6 +591,10 @@ function toggleMainMusic() {
 		musicStateText.textContent = "ON";
 		state.musicOn = true;
 	}
+	// Icon + red "playing" dot + aria-pressed carry the visible state
+	// (§10); the ON/OFF text stays as a visually hidden state label.
+	musicIcon.textContent = state.musicOn ? "music_note" : "music_off";
+	btnToggleMusic.setAttribute("aria-pressed", String(state.musicOn));
 }
 
 // ---------------------------------------------------------------------------
@@ -583,6 +638,7 @@ function renderDeckList(listElement, size) {
 	listElement.replaceChildren();
 	const itemTemplate = templateItem.content.querySelector(".card-item");
 	const fragment = document.createDocumentFragment();
+	// One bar per card; the bars overlap so the stack stays compact.
 	for (let i = 0; i < size; i++) {
 		fragment.appendChild(itemTemplate.cloneNode(true));
 	}
@@ -592,8 +648,13 @@ function renderDeckList(listElement, size) {
 function listCardsRemain() {
 	renderDeckList(listDeckUser, state.userDeck.length);
 	renderDeckList(listDeckComputer, state.computerDeck.length);
-	remainsUser.textContent = String(state.userDeck.length);
-	remainsComputer.textContent = String(state.computerDeck.length);
+	// Every deck-count label (side rail + card back) stays in sync.
+	remainsUserSpans.forEach((span) => {
+		span.textContent = String(state.userDeck.length);
+	});
+	remainsComputerSpans.forEach((span) => {
+		span.textContent = String(state.computerDeck.length);
+	});
 }
 
 // ---------------------------------------------------------------------------
@@ -668,12 +729,56 @@ function resetChosenAttribute() {
 // Result dialog
 // ---------------------------------------------------------------------------
 
-function showDialog(result) {
+// Round recap line for the result dialog (§8 mockup), e.g.
+// "Claire Redfield's Agility (9) beat Jill Valentine (8). +1 point
+// — you take the CPU's card. CPU picks next." The loser picks the
+// next attribute, so the picker note always names the loser.
+function roundDetail(result, userCard, computerCard) {
+	const attribute = getAttributeSelected();
+	// Without the round's attribute (e.g. a dialog opened without a
+	// selected attribute), fall back to a generic recap so the dialog
+	// never shows an empty detail line.
+	if (!attribute || !userCard || !computerCard) {
+		if (result === "win") return "+1 point — you take the CPU's card. CPU picks next.";
+		if (result === "lose") return "CPU scores a point and takes your card — you pick next.";
+		return "Nobody scores — both cards go to the pot.";
+	}
+	const label = attribute[0].toUpperCase() + attribute.slice(1);
+	const userValue = userCard[attribute];
+	const computerValue = computerCard[attribute];
+	if (result === "win") {
+		return `${userCard.name}'s ${label} (${userValue}) beat ${computerCard.name} (${computerValue}). +1 point — you take the CPU's card. CPU picks next.`;
+	}
+	if (result === "lose") {
+		return `${computerCard.name}'s ${label} (${computerValue}) beat ${userCard.name} (${userValue}). CPU scores a point — you pick next.`;
+	}
+	return `Both cards tied on ${label} (${userValue}). Nobody scores — both cards go to the pot.`;
+}
+
+function showDialog(result, userCard, computerCard) {
 	const isFinal = result === "winner" || result === "defeat";
 	closeDialog();
 
 	dialogTitle.textContent = DIALOG_TITLES[result] ?? "No parameter found.";
 	dialogContent.dataset.contentType = DIALOG_CONTENT_TYPES[result];
+	// Finals show the "Match Complete" eyebrow, the blood-splatter
+	// accent and the typewriter quote; rounds show the outcome icon
+	// and the round recap instead. Both show the score line.
+	dialogSplatter.hidden = !isFinal;
+	dialogEyebrow.hidden = !isFinal;
+	if (isFinal) {
+		dialogIcon.hidden = true;
+		dialogDetail.textContent = DIALOG_QUOTES[result] ?? "";
+		dialogDetail.hidden = !dialogDetail.textContent;
+		dialogSubtitle.textContent = `Final: You ${state.pointsUser} — ${state.pointsComputer} CPU`;
+	} else {
+		dialogIcon.textContent = DIALOG_ICONS[result] ?? "layers";
+		dialogIcon.hidden = false;
+		dialogDetail.textContent = roundDetail(result, userCard, computerCard);
+		dialogDetail.hidden = !dialogDetail.textContent;
+		dialogSubtitle.textContent = `You ${state.pointsUser} — ${state.pointsComputer} CPU`;
+	}
+	dialogSubtitle.hidden = false;
 	// The Restart button only exists on the final dialog; for round results
 	// it stays hidden. (The old code toggled this class, which could leave
 	// the button in the wrong state if dialogs overlapped.)
@@ -740,12 +845,12 @@ function handleVictoryState(winner, userCard, computerCard) {
 		state.pointsUser++;
 		takeSpoils("user", computerCard);
 		state.picker = "computer"; // the loser picks the next attribute
-		showDialog(isMatchOver("user") ? "winner" : "win");
+		showDialog(isMatchOver("user") ? "winner" : "win", userCard, computerCard);
 	} else if (winner === computerCard) {
 		state.pointsComputer++;
 		takeSpoils("computer", userCard);
 		state.picker = "user"; // the loser picks the next attribute
-		showDialog(isMatchOver("computer") ? "defeat" : "lose");
+		showDialog(isMatchOver("computer") ? "defeat" : "lose", userCard, computerCard);
 	} else {
 		// Tie: no points for either side; both cards go to the pot for
 		// the next round's winner. If a deck would run out, the side
@@ -754,9 +859,9 @@ function handleVictoryState(winner, userCard, computerCard) {
 		removeCard(userCard, state.userDeck);
 		removeCard(computerCard, state.computerDeck);
 		if (state.userDeck.length === 0 || state.computerDeck.length === 0) {
-			showDialog(state.userDeck.length === 0 ? "defeat" : "winner");
+			showDialog(state.userDeck.length === 0 ? "defeat" : "winner", userCard, computerCard);
 		} else {
-			showDialog("tie");
+			showDialog("tie", userCard, computerCard);
 		}
 	}
 }
@@ -821,6 +926,13 @@ function restartGame() {
 menuHelp.addEventListener("click", () => {
 	// showHelp() lives in guide.js.
 	if (typeof showHelp === "function") showHelp();
+});
+
+// The menu has its own Help button (same action as the header one).
+document.querySelectorAll("[data-open-guide]").forEach((button) => {
+	button.addEventListener("click", () => {
+		if (typeof showHelp === "function") showHelp();
+	});
 });
 
 menuStart.addEventListener("click", () => {
@@ -903,6 +1015,8 @@ updateTurnIndicator();
 radios.forEach((radio, index) => {
 	radio.value = ATTRIBUTES[index];
 	radio.addEventListener("click", playHoverSound);
+	// Keep the "(Agility selected)" suffix of the turn indicator in sync.
+	radio.addEventListener("click", updateTurnIndicator);
 });
 
 dialogButtons.classList.add("hide-button");

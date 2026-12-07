@@ -4,6 +4,9 @@
 	}
 }
 
+/* Legendary glow. Untouched: legendary gold (border #d1b464, radial
+   gradient, glow + shine) is the established "legendary" signal and
+   stays exactly as it is. */
 @keyframes legendary {
 	0% {
 		box-shadow: 0 0 5px 2px transparent;
@@ -43,7 +46,11 @@
 
 .card__view {
 	aspect-ratio: var(--aspect);
-	width: 240px;
+	/* The 30vh cap keeps the board inside short viewports (1080p
+	   screens leave ~864px of viewport height): on a tall screen the
+	   vw term decides, on a short one the vh term shrinks the cards
+	   so score + cards + turn + dock still fit without scrolling. */
+	width: clamp(140px, min(44vw, 30vh), 190px);
 	perspective: 1000px;
 	transform-style: preserve-3d;
 	user-select: none;
@@ -54,17 +61,18 @@
 	aspect-ratio: var(--aspect);
 	width: 90%;
 	margin: auto;
-	border-radius: var(--border-rd);
+	border-radius: var(--radius-md);
 	position: relative;
 	transition: transform var(--rotate-time) var(--rotate-time-func);
 	transform-origin: center;
 	transform-style: preserve-3d;
 	will-change: transform;
-	color: var(--clr-text);
-	border: 2px solid var(--st-25-secondary-clr);
+	color: var(--rq-bone);
+	border: 1px solid var(--rq-concrete);
 	/* Solid background so a 1px seam between the two faces can never
 	   show the page behind the card through. */
-	background-color: var(--clr-card);
+	background-color: var(--rq-coal);
+	box-shadow: 3px 3px 0 0 rgba(58, 68, 77, 0.8);
 }
 
 .front,
@@ -73,12 +81,12 @@
 	transform: rotateX(0deg); /* fix for a sinister Moz bug */
 	position: absolute;
 	inset: 0;
-	border-radius: calc(var(--border-rd) - 2px);
+	border-radius: var(--radius-sm);
 }
 
 .front {
 	transform: rotateY(180deg);
-	background-color: var(--clr-card);
+	background-color: var(--rq-coal);
 }
 
 .front > div {
@@ -89,9 +97,12 @@
 	flex-flow: column nowrap;
 	justify-content: flex-end;
 	align-items: center;
-	border-radius: calc(var(--border-rd) - 2px);
+	border-radius: var(--radius-sm);
 }
 
+/* Attribute overlay: dark semi-opaque panel over the portrait (§8).
+   Only the overlay follows the new system on legendary cards — the
+   gold frame, gradient and effects stay untouched (see below). */
 .front .middle__front {
 	position: relative;
 	z-index: 1;
@@ -100,13 +111,24 @@
 	flex-flow: column nowrap;
 	justify-content: flex-end;
 	align-items: center;
-	background-color: var(--clr-attr-list);
+	gap: var(--gutter-xs);
+	padding: var(--gutter-sm);
+	background-color: rgba(10, 12, 14, 0.9);
+	border-top: 1px solid var(--rq-concrete);
 }
 
 .card__name {
 	width: 100%;
 	text-align: center;
-	padding-top: 0.5rem;
+	font-family: var(--font-display);
+	font-size: 0.875rem;
+	font-weight: 600;
+	line-height: 1.43;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	color: var(--rq-bone);
+	padding-bottom: var(--gutter-xs);
+	border-bottom: 1px solid rgba(58, 68, 77, 0.6);
 }
 
 .card__image {
@@ -117,24 +139,41 @@
 	object-position: top;
 }
 
+/* Card back: original raven-skull emblem (no Umbrella logo). */
 .back {
-	background-image: url("../image/umbrella-svg-logo.svg");
-	background-color: var(--st-25-main-clr);
-	background-repeat: no-repeat;
-	background-size: 40%;
-	background-position: center 30%;
+	background-color: var(--rq-coal);
 	display: flex;
+	flex-direction: column;
 	align-items: center;
 	justify-content: center;
+	gap: var(--gutter-sm);
+	padding: var(--gutter-md);
+	overflow: hidden;
 }
 
-.back span {
-	color: var(--st-25-secondary-clr);
-	font-weight: var(--ft-wg-700);
-	margin-top: 5rem;
-	font-size: 1.3rem;
-	user-select: none;
-	text-transform: capitalize;
+.back__emblem {
+	width: 4rem;
+	height: 4rem;
+	color: var(--rq-bone);
+}
+
+.back__wordmark {
+	font-family: var(--font-display);
+	font-size: 1.25rem;
+	font-weight: 600;
+	line-height: 1.3;
+	letter-spacing: 0.25px;
+	text-transform: uppercase;
+	color: var(--rq-bone);
+}
+
+.back__label {
+	font-size: 0.75rem;
+	font-weight: 500;
+	line-height: 1.33;
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+	color: var(--rq-fog);
 }
 
 .rotate {
@@ -148,6 +187,7 @@
 }
 
 .legendary-card {
+	border-width: 2px;
 	border-color: #d1b464;
 	animation: legendary 3s ease-in-out infinite;
 	font-weight: 600;
@@ -180,11 +220,10 @@
 	justify-content: center;
 	align-items: center;
 	flex-flow: column nowrap;
-	gap: 0.4rem;
-	padding: 0.5rem 1rem 1rem 1rem;
+	gap: 2px;
 	width: 100%;
 	z-index: 0;
-	color: var(--clr-text);
+	color: var(--rq-bone);
 }
 
 .legendary-card .middle__front {
@@ -195,6 +234,11 @@
 .legendary-card .middle__front .card__attr__list,
 .legendary-card .middle__front .card__name {
 	color: var(--st-25-accent-clr);
+}
+
+/* Name divider stays dark on the gold overlay. */
+.legendary-card .card__name {
+	border-bottom-color: rgba(10, 12, 14, 0.25);
 }
 
 .card__attr__list li {
@@ -208,10 +252,26 @@
 	position: relative;
 	width: 100%;
 	justify-content: space-between;
-	padding: 0.2rem;
+	padding: 2px 4px;
+	border-radius: var(--radius-sm);
 	box-sizing: border-box;
 	cursor: pointer;
 	-webkit-tap-highlight-color: transparent;
+	font-size: 0.75rem;
+	line-height: 1.33;
+	transition: background-color 150ms ease;
+}
+
+.card__attr__list label:hover {
+	background-color: var(--rq-ash);
+}
+
+.card__attr__list label span[data-attr] {
+	font-family: var(--font-hud);
+	font-size: 1rem;
+	font-weight: 600;
+	line-height: 1.25;
+	font-variant-numeric: tabular-nums;
 }
 
 .attr-computer {
@@ -219,8 +279,19 @@
 	align-items: center;
 	justify-content: space-between;
 	width: 100%;
-	padding: 0.2rem;
+	padding: 2px 4px;
+	border-radius: var(--radius-sm);
 	position: relative;
+	font-size: 0.75rem;
+	line-height: 1.33;
+}
+
+.attr-computer span[data-attr] {
+	font-family: var(--font-hud);
+	font-size: 1rem;
+	font-weight: 600;
+	line-height: 1.25;
+	font-variant-numeric: tabular-nums;
 }
 
 /* Hide the computer attribute that was not chosen by the user. */
@@ -230,7 +301,7 @@
 	inset: 0;
 	width: 50%;
 	margin: 0 0 0 auto;
-	background-color: var(--st-25-main-clr);
+	background-color: var(--rq-abyss);
 }
 
 input[type="radio"] {
@@ -248,15 +319,15 @@ input[type="radio"] {
 }
 
 input[type="radio"]:focus-visible + .custom-rad {
-	outline: 2px solid var(--st-25-secondary-clr);
-	border: 2px solid var(--st-25-secondary-clr);
+	outline: 2px solid var(--rq-rain);
+	border: 2px solid var(--rq-rain);
 }
 
 .custom-rad::before {
 	content: "";
 	position: absolute;
 	inset: 1px;
-	border: 1px solid var(--st-25-secondary-clr);
+	border: 1px solid var(--rq-bone);
 	border-radius: 5px;
 	animation: selection-hint 2.5s ease-in-out infinite alternate;
 }
@@ -280,53 +351,69 @@ input[type="radio"]:checked + .custom-rad::after {
 	margin: 0 auto 0 0;
 	transition: all 100ms;
 	width: 100%;
-	background-color: var(--st-25-secondary-clr);
+	background-color: var(--rq-bone);
 }
 
 .card__attr__list label:has(input[type="radio"]:checked) {
-	color: var(--st-25-main-clr);
+	color: var(--rq-abyss);
+	font-weight: 600;
 }
 
-@media (max-width: 431px) {
-	.back span {
-		font-size: 0.9rem;
-	}
+/* Tablet: cards side by side at clamp(160px, 30vw, 220px). */
+@media (min-width: 768px) {
 	.card__view {
-		width: clamp(40px, 45vw, 200px);
+		width: clamp(160px, min(30vw, 30vh), 220px);
 	}
+}
+
+/* Desktop: cards at clamp(180px, 22vw, 250px) with roomier overlay. */
+@media (min-width: 1024px) {
+	.card__view {
+		width: clamp(180px, min(22vw, 30vh), 250px);
+	}
+
+	.front .middle__front {
+		gap: var(--gutter-xs);
+		padding: var(--gutter-sm);
+	}
+
 	.card__name {
-		font-size: 0.8rem;
+		font-size: 1.25rem;
+		line-height: 1.3;
 	}
+
 	.card__attr__list {
-		gap: 0.3rem;
-		padding: 0.5rem 0.5rem;
+		gap: var(--gutter-xs);
 	}
+
 	.card__attr__list label,
-	.card__attr__list span.attr-computer {
-		padding: 0;
-		font-size: 0.9rem;
+	.attr-computer {
+		padding: 4px 8px;
+		font-size: 0.875rem;
+		line-height: 1.43;
 	}
-}
 
-@media (min-width: 375px) and (max-height: 620px) {
-	.card__view {
-		width: 10rem;
+	.back__emblem {
+		width: 6rem;
+		height: 6rem;
 	}
-}
 
-@media (min-width: 620px) {
-	.card__view {
-		width: 15rem;
-	}
 	.back {
-		background-size: 50%;
+		gap: var(--gutter-md);
+		padding: var(--gutter-lg);
 	}
-	.back span {
-		margin-top: 10rem;
-		font-size: 1.2rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.legendary-card {
+		animation: none;
 	}
-	.card__attr__list,
-	.card__name {
-		font-size: 1.1rem;
+
+	.card__view:has(.legendary-card) .front::after {
+		animation: none;
+	}
+
+	.custom-rad::before {
+		animation: none;
 	}
 }
