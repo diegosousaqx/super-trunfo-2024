@@ -46,7 +46,11 @@
 
 .card__view {
 	aspect-ratio: var(--aspect);
-	width: clamp(140px, 44vw, 190px);
+	/* The 30vh cap keeps the board inside short viewports (1080p
+	   screens leave ~864px of viewport height): on a tall screen the
+	   vw term decides, on a short one the vh term shrinks the cards
+	   so score + cards + turn + dock still fit without scrolling. */
+	width: clamp(140px, min(44vw, 30vh), 190px);
 	perspective: 1000px;
 	transform-style: preserve-3d;
 	user-select: none;
@@ -358,14 +362,14 @@ input[type="radio"]:checked + .custom-rad::after {
 /* Tablet: cards side by side at clamp(160px, 30vw, 220px). */
 @media (min-width: 768px) {
 	.card__view {
-		width: clamp(160px, 30vw, 220px);
+		width: clamp(160px, min(30vw, 30vh), 220px);
 	}
 }
 
 /* Desktop: cards at clamp(180px, 22vw, 250px) with roomier overlay. */
 @media (min-width: 1024px) {
 	.card__view {
-		width: clamp(180px, 22vw, 250px);
+		width: clamp(180px, min(22vw, 30vh), 250px);
 	}
 
 	.front .middle__front {

@@ -1258,20 +1258,40 @@ footer.app-footer a:hover {
 }
 
 /* ------------------------------------------------------------------ */
-/* Hide-game-element animation (menu fades out on Start)             */
+/* Hide-game-element (menu/board swap on Start)                      */
 /* ------------------------------------------------------------------ */
 
-[data-game-element] {
-	animation: hideMenuInitial 200ms ease-in-out forwards;
+/* The stage carrying [data-game-element] is removed from the layout
+   outright. These selectors must beat .menu-stage/.board's own
+   display rules: the old fade animation only set opacity (and
+   `display` inside a keyframe does not hold in every browser), so
+   the hidden menu stayed in the flow, invisible, occupying ~700px
+   above the board. No fade is kept — the swap is instant, as the
+   original game's inline [data-game-element]{display:none} made it. */
+.menu-stage[data-game-element],
+.board[data-game-element] {
+	display: none;
 }
 
-@keyframes hideMenuInitial {
-	from {
-		opacity: 1;
+/* Short screens: tighten the board chrome so the whole game fits
+   the viewport (1080p screens leave ~864px of viewport height once
+   the browser chrome is counted). */
+@media (max-height: 800px) {
+	.board {
+		gap: var(--gutter-md);
+		padding: var(--gutter-md);
 	}
-	to {
-		opacity: 0;
-		display: none;
+
+	.score-strip {
+		padding: var(--gutter-xs) var(--gutter-md);
+	}
+
+	.score-strip__number {
+		font-size: 2rem;
+	}
+
+	footer.app-footer {
+		padding: var(--gutter-sm) var(--gutter-lg);
 	}
 }
 
