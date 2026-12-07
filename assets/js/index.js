@@ -426,14 +426,20 @@ const listDeckComputer = document.querySelector(".computer-deck ul");
 const templateItem = document.getElementById("template-deck");
 const displayPointsUser = document.getElementById("pt-user");
 const displayPointsComputer = document.getElementById("pt-computer");
-const remainsUser = document.querySelector("[data-remains-cards='user']");
-const remainsComputer = document.querySelector("[data-remains-cards='computer']");
+const remainsUserSpans = document.querySelectorAll("[data-remains-cards='user']");
+const remainsComputerSpans = document.querySelectorAll("[data-remains-cards='computer']");
 const computerAttributeSpans = document.querySelectorAll("[data-attr='computer']");
 const userAttributeSpans = document.querySelectorAll("[data-attr='user']");
 const computerAttributeItems = document.querySelectorAll(".attr-computer");
 const radios = document.querySelectorAll("input[name='rad-attr']");
 const dialog = document.getElementById("dialogWinLose");
 const dialogTitle = document.getElementById("dialog-title");
+const dialogSubtitle = document.getElementById("dialog-subtitle");
+const dialogSplatter = document.getElementById("dialog-splatter");
+const potChipDesktop = document.getElementById("pot-chip-desktop");
+const potChipMobile = document.getElementById("pot-chip-mobile");
+const pickChipUser = document.getElementById("pick-chip-user");
+const pickChipComputer = document.getElementById("pick-chip-computer");
 const turnIndicator = document.getElementById("turn-indicator");
 const dialogContent = document.querySelector(".dialog__content");
 const dialogBackdrop = document.querySelector(".backdrop");
@@ -452,6 +458,7 @@ const menu = document.getElementById("initial-menu");
 const cardFlipAudio = document.getElementById("audio-flip");
 const mainThemeMusic = document.getElementById("main-music");
 const btnToggleMusic = document.getElementById("btn-toggle-music");
+const musicIcon = document.getElementById("music-on");
 const musicStateText = document.getElementById("music-state-text");
 const attrHoverAudio = document.getElementById("audio-hover");
 
@@ -487,18 +494,44 @@ const disableElement = (element) => element.setAttribute("disabled", "true");
 function updatePointsDisplay() {
 	displayPointsUser.textContent = String(state.pointsUser);
 	displayPointsComputer.textContent = String(state.pointsComputer);
+	// The leader's number gets the moss tint (§8); tied scores stay bone.
+	displayPointsUser.classList.toggle(
+		"score-strip__number--leading",
+		state.pointsUser > state.pointsComputer
+	);
+	displayPointsComputer.classList.toggle(
+		"score-strip__number--leading",
+		state.pointsComputer > state.pointsUser
+	);
 }
 
 // Who picks the attribute this round, and how many cards the pot holds.
+// The pot lives in its own chip (VS divider on desktop, score strip on
+// mobile); the turn line only names the picker (and the selected
+// attribute, on the player's turn).
 function updateTurnIndicator() {
-	const potText =
-		state.pot.length > 0
-			? ` · Pot: ${state.pot.length} card${state.pot.length === 1 ? "" : "s"}`
-			: "";
+	const selected = state.picker === "user" ? getAttributeSelected() : null;
+	const selectedText = selected
+		? ` (${selected.charAt(0).toUpperCase() + selected.slice(1)} selected)`
+		: "";
 	turnIndicator.textContent =
 		state.picker === "user"
-			? `Your turn — pick an attribute${potText}`
-			: `Computer's turn — picking…${potText}`;
+			? `Your turn — pick an attribute${selectedText}`
+			: `Computer's turn — picking…`;
+
+	// Pot chips: hidden while the pot is empty.
+	const potText = `Pot: ${state.pot.length}`;
+	[potChipDesktop, potChipMobile].forEach((chip) => {
+		if (!chip) return;
+		chip.hidden = state.pot.length === 0;
+		chip.querySelector(".pot-chip__text").textContent = potText;
+	});
+
+	// "Picks next" marker lives on the picking side's rail (§7.3).
+	pickChipUser.textContent = state.picker === "user" ? "Picks next" : "Waiting";
+	pickChipComputer.textContent = state.picker === "computer" ? "Picks next" : "Waiting";
+	pickChipUser.classList.toggle("pick-chip--active", state.picker === "user");
+	pickChipComputer.classList.toggle("pick-chip--active", state.picker === "computer");
 }
 
 function setRadiosEnabled(enabled) {
@@ -540,6 +573,10 @@ function toggleMainMusic() {
 		musicStateText.textContent = "ON";
 		state.musicOn = true;
 	}
+	// Icon + red "playing" dot + aria-pressed carry the visible state
+	// (§10); the ON/OFF text stays as a visually hidden state label.
+	musicIcon.textContent = state.musicOn ? "music_note" : "music_off";
+	btnToggleMusic.setAttribute("aria-pressed", String(state.musicOn));
 }
 
 // ---------------------------------------------------------------------------
@@ -583,6 +620,7 @@ function renderDeckList(listElement, size) {
 	listElement.replaceChildren();
 	const itemTemplate = templateItem.content.querySelector(".card-item");
 	const fragment = document.createDocumentFragment();
+	// One bar per card; the bars overlap so the stack stays compact.
 	for (let i = 0; i < size; i++) {
 		fragment.appendChild(itemTemplate.cloneNode(true));
 	}
@@ -592,8 +630,13 @@ function renderDeckList(listElement, size) {
 function listCardsRemain() {
 	renderDeckList(listDeckUser, state.userDeck.length);
 	renderDeckList(listDeckComputer, state.computerDeck.length);
-	remainsUser.textContent = String(state.userDeck.length);
-	remainsComputer.textContent = String(state.computerDeck.length);
+	// Every deck-count label (side rail + card back) stays in sync.
+	remainsUserSpans.forEach((span) => {
+		span.textContent = String(state.userDeck.length);
+	});
+	remainsComputerSpans.forEach((span) => {
+		span.textContent = String(state.computerDeck.length);
+	});
 }
 
 // ---------------------------------------------------------------------------
@@ -674,6 +717,15 @@ function showDialog(result) {
 
 	dialogTitle.textContent = DIALOG_TITLES[result] ?? "No parameter found.";
 	dialogContent.dataset.contentType = DIALOG_CONTENT_TYPES[result];
+	// The final dialog shows the final score and the blood-splatter
+	// accent behind the title; round results stay title-only.
+	dialogSplatter.hidden = !isFinal;
+	if (isFinal) {
+		dialogSubtitle.textContent = `Final: You ${state.pointsUser} — ${state.pointsComputer} CPU`;
+		dialogSubtitle.hidden = false;
+	} else {
+		dialogSubtitle.hidden = true;
+	}
 	// The Restart button only exists on the final dialog; for round results
 	// it stays hidden. (The old code toggled this class, which could leave
 	// the button in the wrong state if dialogs overlapped.)
@@ -823,6 +875,13 @@ menuHelp.addEventListener("click", () => {
 	if (typeof showHelp === "function") showHelp();
 });
 
+// The menu has its own Help button (same action as the header one).
+document.querySelectorAll("[data-open-guide]").forEach((button) => {
+	button.addEventListener("click", () => {
+		if (typeof showHelp === "function") showHelp();
+	});
+});
+
 menuStart.addEventListener("click", () => {
 	document.querySelectorAll("[data-game-element]").forEach((item) => item.removeAttribute("data-game-element"));
 	menu.setAttribute("data-game-element", "");
@@ -903,6 +962,8 @@ updateTurnIndicator();
 radios.forEach((radio, index) => {
 	radio.value = ATTRIBUTES[index];
 	radio.addEventListener("click", playHoverSound);
+	// Keep the "(Agility selected)" suffix of the turn indicator in sync.
+	radio.addEventListener("click", updateTurnIndicator);
 });
 
 dialogButtons.classList.add("hide-button");
