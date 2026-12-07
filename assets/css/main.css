@@ -850,6 +850,7 @@ body::after {
 	border-radius: var(--radius-md);
 	box-shadow: 3px 3px 0 0 rgba(58, 68, 77, 0.8);
 	padding: var(--gutter-lg);
+	z-index: 5; /*keep dialog higher than backdrop*/
 }
 
 #dialogWinLose::backdrop {
