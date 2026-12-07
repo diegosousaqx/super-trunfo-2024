@@ -18,20 +18,24 @@ button,
 	padding: 0;
 	box-sizing: border-box;
 }
+
 a {
 	text-decoration: none;
 	color: inherit;
-	-webkit-touch-hightlight: none;
+	-webkit-tap-highlight-color: transparent;
 }
+
 body {
 	font-size: 1rem;
 }
+
 button {
 	cursor: pointer;
 	border: none;
 	background: none;
 	-webkit-tap-highlight-color: transparent;
 }
+
 img {
 	height: auto;
 	width: 100%;
@@ -39,7 +43,7 @@ img {
 	font-style: italic;
 }
 
-ul{
+ul {
 	list-style: none;
 	text-decoration: none;
 	text-transform: none;
