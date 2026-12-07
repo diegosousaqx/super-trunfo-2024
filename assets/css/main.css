@@ -563,6 +563,16 @@ body::after {
 	background-color: var(--rq-coal);
 }
 
+/* The pot lives in the VS divider on desktop; the score-strip chip
+   is the mobile fallback only (the VS divider is hidden below
+   1024px). Without this the strip showed a second "Pot: N" on
+   desktop. */
+@media (min-width: 1024px) {
+	#pot-chip-mobile {
+		display: none;
+	}
+}
+
 /* ------------------------------------------------------------------ */
 /* Side rails (desktop only)                                         */
 /* ------------------------------------------------------------------ */
@@ -825,11 +835,15 @@ body::after {
 /* ------------------------------------------------------------------ */
 
 #dialogWinLose {
-	position: absolute;
-	top: 50%;
-	left: 50%;
-	transform: translate(-50%, -50%);
+	/* Centering uses the dialog's own mechanism (fixed + inset 0 +
+	   margin auto + fit-content height): the previous top/left 50% +
+	   translate(-50%, -50%) fought the UA's right: 0 / margin: auto
+	   and left the dialog off-center. */
+	position: fixed;
+	inset: 0;
+	margin: auto;
 	width: min(90vw, 28rem);
+	height: fit-content;
 	background-color: var(--rq-coal);
 	color: var(--rq-bone);
 	border: 1px solid var(--rq-concrete);
@@ -865,22 +879,29 @@ body::after {
 	gap: var(--gutter-md);
 }
 
-/* Round-result dialogs slide in from above, hold, then slide out and
-   fade over 2s; the JS closes the dialog on animationend. The
-   translate(-50%, …) offsets keep the dialog centered while it moves
-   (the dialog itself is centered with top/left 50% + translate). */
+/* Round-result dialogs enter, hold centered and fully opaque for
+   most of the 2s, then fade out; the JS closes the dialog on
+   animationend. The old slide-through (translateY -150% → +50%)
+   never let the dialog rest centered, so it always looked
+   off-center and half-covered by the backdrop. The small translateY
+   here is only an enter/exit nudge — centering comes from the
+   dialog's own margin-auto positioning. */
 @keyframes showDialogAnim {
 	0% {
-		transform: translate(-50%, -150%);
 		opacity: 0;
+		transform: translateY(-10px);
 	}
-	50% {
-		transform: translate(-50%, -50%);
+	12% {
 		opacity: 1;
+		transform: translateY(0);
+	}
+	82% {
+		opacity: 1;
+		transform: translateY(0);
 	}
 	100% {
-		transform: translate(-50%, 50%);
 		opacity: 0;
+		transform: translateY(10px);
 	}
 }
 
@@ -909,10 +930,61 @@ body::after {
 	color: var(--rq-fog);
 }
 
-.dialog__subtitle {
+/* "Match Complete" eyebrow above the final title (§8 mockup). */
+.dialog__eyebrow {
+	font-size: 0.75rem;
+	font-weight: 600;
+	line-height: 1.33;
+	letter-spacing: 0.15em;
+	text-transform: uppercase;
+	color: var(--rq-fog);
+}
+
+/* Outcome icon (§8 mockup): check_circle / dangerous / layers,
+   colored like the title. Finals hide it — the splatter takes its
+   place behind the title. */
+.dialog__icon {
+	font-size: 32px;
+}
+
+.dialog__content[data-content-type="win"] .dialog__icon {
+	color: var(--rq-moss);
+}
+
+.dialog__content[data-content-type="lose"] .dialog__icon {
+	color: var(--rq-blood-bright);
+}
+
+.dialog__content[data-content-type="tie"] .dialog__icon {
+	color: var(--rq-fog);
+}
+
+/* Round recap paragraph (§8 mockup). For finals it carries the
+   typewriter quote instead. */
+.dialog__detail {
 	font-size: 1rem;
 	line-height: 1.5;
 	color: var(--rq-fog);
+}
+
+.dialog__content[data-content-type="winner"] .dialog__detail,
+.dialog__content[data-content-type="defeat"] .dialog__detail {
+	font-family: var(--font-typewriter);
+	font-size: 1.125rem;
+	line-height: 1.44;
+}
+
+/* Score line (§8 mockup): "YOU x — y CPU" after a round,
+   "Final: You x — y CPU" at the end of the match. */
+.dialog__subtitle {
+	font-family: var(--font-hud);
+	font-size: 1rem;
+	font-weight: 600;
+	line-height: 1.25;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	font-variant-numeric: tabular-nums;
+	color: var(--rq-bone);
 }
 
 .dialog__button {
@@ -967,12 +1039,17 @@ body::after {
 /* ------------------------------------------------------------------ */
 
 .guide-dialog {
-	z-index: 30;
-	position: absolute;
-	top: 50%;
-	left: 50%;
-	transform: translate(-50%, -50%);
+	/* Same robust centering as the result dialog: fixed + inset 0 +
+	   margin auto + fit-content height. The previous top/left 50% +
+	   translate fought the UA's right: 0 / margin: auto and shifted
+	   the dialog ~200px right. */
+	position: fixed;
+	inset: 0;
+	margin: auto;
 	width: min(90vw, 32rem);
+	height: fit-content;
+	max-height: 90vh;
+	overflow-y: auto;
 	background-color: var(--rq-coal);
 	color: var(--rq-bone);
 	border: 1px solid var(--rq-concrete);

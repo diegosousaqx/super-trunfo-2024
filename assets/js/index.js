@@ -27,11 +27,26 @@ const COMPUTER_PICK_DELAY_MS = 900; // pause so the player sees the computer's p
 const ATTRIBUTES = ["attack", "agility", "defense"];
 
 const DIALOG_TITLES = {
-	win: "Wow! You've won!",
-	lose: "Sorry, you lost.",
-	tie: "It's a tie! Cards go to the pot.",
-	defeat: "You've been defeated...",
-	winner: "Congratulations! You're the winner!"
+	win: "You Won The Round",
+	lose: "CPU Won The Round",
+	tie: "Stalemate — Cards To Pot",
+	defeat: `Defeat — ${POINTS_TO_WIN} Points`,
+	winner: `Victory — ${POINTS_TO_WIN} Points`
+};
+
+// Outcome icon per the result-dialog mockup (§8). Finals hide the
+// icon — the blood splatter takes its place behind the title.
+const DIALOG_ICONS = {
+	win: "check_circle",
+	lose: "dangerous",
+	tie: "layers"
+};
+
+// Final-dialog quote (§8 mockup). The victory line is the mockup's
+// own text; the defeat line matches it in tone.
+const DIALOG_QUOTES = {
+	winner: "You survived Raccoon City's worst.",
+	defeat: "Raccoon City claims another."
 };
 
 const DIALOG_CONTENT_TYPES = {
@@ -435,6 +450,9 @@ const radios = document.querySelectorAll("input[name='rad-attr']");
 const dialog = document.getElementById("dialogWinLose");
 const dialogTitle = document.getElementById("dialog-title");
 const dialogSubtitle = document.getElementById("dialog-subtitle");
+const dialogEyebrow = document.getElementById("dialog-eyebrow");
+const dialogIcon = document.getElementById("dialog-icon");
+const dialogDetail = document.getElementById("dialog-detail");
 const dialogSplatter = document.getElementById("dialog-splatter");
 const potChipDesktop = document.getElementById("pot-chip-desktop");
 const potChipMobile = document.getElementById("pot-chip-mobile");
@@ -711,21 +729,56 @@ function resetChosenAttribute() {
 // Result dialog
 // ---------------------------------------------------------------------------
 
-function showDialog(result) {
+// Round recap line for the result dialog (§8 mockup), e.g.
+// "Claire Redfield's Agility (9) beat Jill Valentine (8). +1 point
+// — you take the CPU's card. CPU picks next." The loser picks the
+// next attribute, so the picker note always names the loser.
+function roundDetail(result, userCard, computerCard) {
+	const attribute = getAttributeSelected();
+	// Without the round's attribute (e.g. a dialog opened without a
+	// selected attribute), fall back to a generic recap so the dialog
+	// never shows an empty detail line.
+	if (!attribute || !userCard || !computerCard) {
+		if (result === "win") return "+1 point — you take the CPU's card. CPU picks next.";
+		if (result === "lose") return "CPU scores a point and takes your card — you pick next.";
+		return "Nobody scores — both cards go to the pot.";
+	}
+	const label = attribute[0].toUpperCase() + attribute.slice(1);
+	const userValue = userCard[attribute];
+	const computerValue = computerCard[attribute];
+	if (result === "win") {
+		return `${userCard.name}'s ${label} (${userValue}) beat ${computerCard.name} (${computerValue}). +1 point — you take the CPU's card. CPU picks next.`;
+	}
+	if (result === "lose") {
+		return `${computerCard.name}'s ${label} (${computerValue}) beat ${userCard.name} (${userValue}). CPU scores a point — you pick next.`;
+	}
+	return `Both cards tied on ${label} (${userValue}). Nobody scores — both cards go to the pot.`;
+}
+
+function showDialog(result, userCard, computerCard) {
 	const isFinal = result === "winner" || result === "defeat";
 	closeDialog();
 
 	dialogTitle.textContent = DIALOG_TITLES[result] ?? "No parameter found.";
 	dialogContent.dataset.contentType = DIALOG_CONTENT_TYPES[result];
-	// The final dialog shows the final score and the blood-splatter
-	// accent behind the title; round results stay title-only.
+	// Finals show the "Match Complete" eyebrow, the blood-splatter
+	// accent and the typewriter quote; rounds show the outcome icon
+	// and the round recap instead. Both show the score line.
 	dialogSplatter.hidden = !isFinal;
+	dialogEyebrow.hidden = !isFinal;
 	if (isFinal) {
+		dialogIcon.hidden = true;
+		dialogDetail.textContent = DIALOG_QUOTES[result] ?? "";
+		dialogDetail.hidden = !dialogDetail.textContent;
 		dialogSubtitle.textContent = `Final: You ${state.pointsUser} — ${state.pointsComputer} CPU`;
-		dialogSubtitle.hidden = false;
 	} else {
-		dialogSubtitle.hidden = true;
+		dialogIcon.textContent = DIALOG_ICONS[result] ?? "layers";
+		dialogIcon.hidden = false;
+		dialogDetail.textContent = roundDetail(result, userCard, computerCard);
+		dialogDetail.hidden = !dialogDetail.textContent;
+		dialogSubtitle.textContent = `You ${state.pointsUser} — ${state.pointsComputer} CPU`;
 	}
+	dialogSubtitle.hidden = false;
 	// The Restart button only exists on the final dialog; for round results
 	// it stays hidden. (The old code toggled this class, which could leave
 	// the button in the wrong state if dialogs overlapped.)
@@ -792,12 +845,12 @@ function handleVictoryState(winner, userCard, computerCard) {
 		state.pointsUser++;
 		takeSpoils("user", computerCard);
 		state.picker = "computer"; // the loser picks the next attribute
-		showDialog(isMatchOver("user") ? "winner" : "win");
+		showDialog(isMatchOver("user") ? "winner" : "win", userCard, computerCard);
 	} else if (winner === computerCard) {
 		state.pointsComputer++;
 		takeSpoils("computer", userCard);
 		state.picker = "user"; // the loser picks the next attribute
-		showDialog(isMatchOver("computer") ? "defeat" : "lose");
+		showDialog(isMatchOver("computer") ? "defeat" : "lose", userCard, computerCard);
 	} else {
 		// Tie: no points for either side; both cards go to the pot for
 		// the next round's winner. If a deck would run out, the side
@@ -806,9 +859,9 @@ function handleVictoryState(winner, userCard, computerCard) {
 		removeCard(userCard, state.userDeck);
 		removeCard(computerCard, state.computerDeck);
 		if (state.userDeck.length === 0 || state.computerDeck.length === 0) {
-			showDialog(state.userDeck.length === 0 ? "defeat" : "winner");
+			showDialog(state.userDeck.length === 0 ? "defeat" : "winner", userCard, computerCard);
 		} else {
-			showDialog("tie");
+			showDialog("tie", userCard, computerCard);
 		}
 	}
 }
