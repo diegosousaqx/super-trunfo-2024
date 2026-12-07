@@ -49,222 +49,367 @@ const SHUFFLE_DELAY_MS = (() => {
 })();
 
 // ---------------------------------------------------------------------------
-// Deck data
+// ---------------------------------------------------------------------------
+// Deck data — card templates (no fixed stats anymore; see the balance
+// engine below, which rolls fresh stats for every match).
 // ---------------------------------------------------------------------------
 // Image paths are relative ("./assets/..."), not root-absolute ("/assets/..."),
 // so the game also works when hosted under a subpath (e.g. GitHub Pages).
+//
+// Each card has:
+// - category: which balance profile it uses (see CATEGORIES).
+// - focus: its signature attribute ("balanced" = no signature attribute).
+// - floors: per-attribute minimums for iconic traits that must never roll
+//   low (e.g. Chris must always hit hard). Omit an attribute to use the
+//   category/focus floor instead.
 const CARDS = [
 	{
 		name: "Jill Valentine",
 		image: "./assets/image/jill.webp",
+		category: "hero",
+		focus: "balanced",
+		floors: { attack: 7, agility: 7, defense: 7 }
 		// Arquétipo: Equilibrada/Tática.
-		// Ganha de Tanques na agilidade, perde para especialistas em força bruta.
-		attack: 8.5,
-		agility: 8.5,
-		defense: 8.0
 	},
 	{
 		name: "Ada Wong",
 		image: "./assets/image/ada-wong.webp",
-		// Arquétipo: Velocista.
-		// Alta esquiva, defesa mais frágil.
-		attack: 7.5,
-		agility: 9.5,
-		defense: 6.0
+		category: "agent",
+		focus: "agility",
+		floors: { agility: 9 }
+		// Arquétipo: Velocista. Alta esquiva, defesa mais frágil.
 	},
 	{
 		name: "Claire Redfield",
 		image: "./assets/image/claire_2.webp",
-		// Arquétipo: Sobrevivente.
-		// Defesa sólida e agilidade decente.
-		attack: 7.0,
-		agility: 8.0,
-		defense: 8.5
+		category: "hero",
+		focus: "defense",
+		floors: { defense: 8, agility: 7 }
+		// Arquétipo: Sobrevivente. Defesa sólida e agilidade decente.
 	},
 	{
 		name: "Piers Nivans",
 		image: "./assets/image/piers.webp",
+		category: "agent",
+		focus: "attack"
 		// Arquétipo: Sniper/Suporte Ofensivo.
-		// Ataque alto, mas defesa sacrificada pelo vírus C no final.
-		attack: 9.0,
-		agility: 7.0,
-		defense: 6.5
 	},
 	{
 		name: "Rebecca Chambers",
 		image: "./assets/image/rebecca_chambers.webp",
+		category: "support",
+		focus: "agility"
 		// Arquétipo: Medic/Support.
-		// Atributos baixos em combate, mas surpreende na agilidade contra inimigos pesados.
-		attack: 5.5,
-		agility: 8.5,
-		defense: 6.5
 	},
 	{
 		legend: true,
 		name: "Chris Redfield",
 		image: "./assets/image/chris.webp",
-		// Arquétipo: Legend/Brute.
-		// O máximo da força humana. Lento, mas bate e apanha muito.
-		attack: 10.0,
-		agility: 6.0,
-		defense: 9.0
+		category: "legend",
+		focus: "attack",
+		floors: { attack: 9, defense: 8 }
+		// Arquétipo: Legend/Brute. O máximo da força humana.
 	},
 	{
 		name: "Ethan Winters",
 		image: "./assets/image/ethan.webp",
-		// Arquétipo: Tanque de Regeneração.
-		// Baixo treino militar (ataque/agilidade menores), mas defesa altíssima (mofo).
-		attack: 6.5,
-		agility: 6.0,
-		defense: 9.5
+		category: "support",
+		focus: "defense",
+		floors: { defense: 8.5 }
+		// Arquétipo: Tanque de Regeneração (mofo).
 	},
 	{
 		name: "Vector",
 		image: "./assets/image/vector.webp",
+		category: "agent",
+		focus: "agility"
 		// Arquétipo: Stealth.
-		// Similar a Ada, focado em agilidade e ataque surpresa.
-		attack: 8.0,
-		agility: 9.0,
-		defense: 6.0
 	},
 	{
 		name: "Hunk",
 		image: "./assets/image/hunk.webp",
-		// Arquétipo: Profissional.
-		// Estatísticas muito consistentes. Difícil ter um atributo ruim.
-		attack: 8.5,
-		agility: 7.5,
-		defense: 8.5
+		category: "hero",
+		focus: "balanced",
+		floors: { attack: 7, agility: 7, defense: 7 }
+		// Arquétipo: Profissional. Estatísticas muito consistentes.
 	},
 	{
 		name: "Helena Harper",
 		image: "./assets/image/helena.webp",
-		// Arquétipo: Agente.
-		// Balanceada, levemente inferior a Leon/Jill.
-		attack: 7.5,
-		agility: 7.0,
-		defense: 7.5
+		category: "agent",
+		focus: "balanced"
+		// Arquétipo: Agente. Balanceada, levemente inferior a Leon/Jill.
 	},
 	{
 		name: "Leon S. Kennedy",
 		image: "./assets/image/leon.webp",
-		// Arquétipo: Herói de Ação.
-		// Excelente agilidade e ataque, defesa média.
-		attack: 8.5,
-		agility: 9.0,
-		defense: 7.5
+		category: "hero",
+		focus: "agility",
+		floors: { agility: 8.5, attack: 7.5 }
+		// Arquétipo: Herói de Ação. Excelente agilidade e ataque.
 	},
 	{
 		name: "Luiz Serra",
 		image: "./assets/image/luiz.webp",
+		category: "support",
+		focus: "defense"
 		// Arquétipo: Carta "Azarão".
-		// Estatísticas baixas, serve para "queimar" a vez ou tentar sorte na defesa.
-		attack: 5.0,
-		agility: 6.0,
-		defense: 7.0
 	},
 	{
 		name: "Carlos Oliveira",
 		image: "./assets/image/carlos.webp",
-		// Arquétipo: Mercenário Pesado.
-		// Bom ataque, lento.
-		attack: 8.0,
-		agility: 6.5,
-		defense: 8.0
+		category: "agent",
+		focus: "attack"
+		// Arquétipo: Mercenário Pesado. Bom ataque, lento.
 	},
 	{
 		name: "Barry Burton",
 		image: "./assets/image/barry.webp",
+		category: "agent",
+		focus: "attack",
+		floors: { attack: 9 }
 		// Arquétipo: Canhão de Vidro (Magnum).
-		// Ataque massivo, mas idade pesa na agilidade.
-		attack: 9.5,
-		agility: 5.0,
-		defense: 8.0
 	},
 	{
 		name: "Bitorez",
 		image: "./assets/image/bitorez.webp",
-		// Arquétipo: Boss Inicial.
-		// Forte e resistente, mas muito lento.
-		attack: 9.0,
-		agility: 5.0,
-		defense: 9.0
+		category: "boss",
+		focus: "defense",
+		floors: { attack: 8, defense: 8.5 }
+		// Arquétipo: Boss Inicial. Forte e resistente, mas muito lento.
 	},
 	{
 		legend: true,
 		name: "Albert Wesker",
 		image: "./assets/image/wesker.webp",
-		// Arquétipo: Legend/God Tier.
-		// Agilidade máxima. Só perde em Defesa para Tanques puros (Nemesis/Ethan).
-		attack: 9.5,
-		agility: 10.0,
-		defense: 8.0
+		category: "legend",
+		focus: "agility",
+		floors: { agility: 9.5, attack: 8.5, defense: 7.5 }
+		// Arquétipo: Legend/God Tier. Agilidade máxima.
 	},
 	{
 		name: "Krauser",
 		image: "./assets/image/krauser.webp",
-		// Arquétipo: Duelista.
-		// Combate direto forte, defesa alta devido a mutação.
-		attack: 9.0,
-		agility: 8.0,
-		defense: 8.5
+		category: "boss",
+		focus: "attack",
+		floors: { attack: 8.5 }
+		// Arquétipo: Duelista. Combate direto forte.
 	},
 	{
 		name: "Nemesis",
 		image: "./assets/image/nemesis.webp",
-		// Arquétipo: Juggernaut.
-		// A maior defesa do jogo. Agilidade péssima.
-		attack: 9.0,
-		agility: 5.5,
-		defense: 10.0
+		category: "boss",
+		focus: "defense",
+		floors: { defense: 9, attack: 8 }
+		// Arquétipo: Juggernaut. A maior defesa do jogo.
 	},
 	{
 		name: "Sherry Birkin",
 		image: "./assets/image/sherry.webp",
+		category: "support",
+		focus: "agility"
 		// Arquétipo: Regeneradora Ágil.
-		// Baixo ataque, mas excelente sobrevivência e fuga.
-		attack: 6.0,
-		agility: 8.0,
-		defense: 7.5
 	},
 	{
 		name: "Jake Muller",
 		image: "./assets/image/jake.webp",
-		// Arquétipo: Lutador.
-		// Atributos físicos altos herdados de Wesker, mas menos refinado.
-		attack: 8.5,
-		agility: 8.5,
-		defense: 7.5
+		category: "hero",
+		focus: "attack"
+		// Arquétipo: Lutador. Atributos físicos altos herdados de Wesker.
 	},
 	{
 		name: "Ultimate Abyss",
 		image: "./assets/image/Ultimate_Abyss.webp",
-		attack: 10,
-		agility: 8,
-		defense: 7.5
+		category: "boss",
+		focus: "attack"
+		// Boss final: força bruta acima de tudo.
 	},
 	{
 		name: "Eveline",
 		image: "./assets/image/eveline.webp",
-		attack: 7.5,
-		agility: 9,
-		defense: 8
+		category: "boss",
+		focus: "agility"
+		// Arquétipo: Boss. Rápida e imprevisível.
 	},
 	{
 		name: "Grace Ashcroft",
 		image: "./assets/image/grace_ashcroft.webp",
-		attack: 8.5,
-		agility: 8,
-		defense: 7
+		category: "agent",
+		focus: "balanced"
+		// Arquétipo: Agente. Investigadora precisa e equilibrada.
 	},
 	{
 		name: "Lady Hunk",
 		image: "./assets/image/Lady_hunk.webp",
-		attack: 7,
-		agility: 8,
-		defense: 7.5
+		category: "agent",
+		focus: "balanced"
+		// Arquétipo: Profissional. Versátil como o Hunk original.
 	}
 ];
+
+// ---------------------------------------------------------------------------
+// Balance engine
+// ---------------------------------------------------------------------------
+// Every match rolls fresh stats for all 24 cards, following these rules:
+//  1. No attribute ever drops below GLOBAL_MIN_ATTRIBUTE (5).
+//  2. Important characters keep their iconic traits: each card's category
+//     sets a floor per attribute, its focus attribute gets a higher floor,
+//     and `floors` can pin a specific minimum (Chris attack >= 9, ...).
+//  3. No supreme card: every card must lose to some other card in at least
+//     one attribute (a tie does not count as losing).
+//  4. Each card's total stays inside its category budget, so a high roll
+//     in one attribute costs points somewhere else.
+// To add a new rule later, add its check to validateDeck() and its data
+// to CATEGORIES or to the card's profile above — the generator and the
+// game flow do not need to change.
+const GLOBAL_MIN_ATTRIBUTE = 5;
+const MAX_ATTRIBUTE = 10;
+const STAT_STEP = 0.5;
+
+const CATEGORIES = {
+	// total: [min, max] sum of the three attributes.
+	// floor: per-attribute minimum for the category.
+	// focusFloor: minimum for the card's focus (signature) attribute.
+	// cap: per-attribute maximum.
+	legend: { total: [26, 28], floor: 6.5, focusFloor: 9, cap: 10 },
+	hero: { total: [24, 26], floor: 6, focusFloor: 8.5, cap: 10 },
+	boss: { total: [24, 27], floor: 5, focusFloor: 8.5, cap: 10 },
+	agent: { total: [22, 25], floor: 5.5, focusFloor: 8, cap: 9.5 },
+	support: { total: [20, 23.5], floor: 5, focusFloor: 7.5, cap: 9 }
+};
+
+// Per-attribute minimum for one card: the highest of the global minimum,
+// the category floor, the focus floor (when the attribute is the focus)
+// and an explicit floors override.
+function attributeFloors(card) {
+	const category = CATEGORIES[card.category];
+	const floors = {};
+	for (const attribute of ATTRIBUTES) {
+		floors[attribute] = Math.max(
+			GLOBAL_MIN_ATTRIBUTE,
+			category.floor,
+			card.focus === attribute ? category.focusFloor : 0,
+			card.floors?.[attribute] ?? 0
+		);
+	}
+	return floors;
+}
+
+// Random value in [min, max], in STAT_STEP steps.
+function rollStat(min, max) {
+	const steps = Math.round((max - min) / STAT_STEP);
+	return min + Math.floor(Math.random() * (steps + 1)) * STAT_STEP;
+}
+
+function totalStats(stats) {
+	return ATTRIBUTES.reduce((sum, attribute) => sum + stats[attribute], 0);
+}
+
+// Nudges a card's total into its category budget by adding/removing
+// STAT_STEP steps on random attributes, never breaking a floor or a cap.
+function fitTotalBudget(stats, floors, category) {
+	for (let guard = 0; guard < 100; guard++) {
+		const total = totalStats(stats);
+		if (total >= category.total[0] && total <= category.total[1]) return;
+		if (total < category.total[0]) {
+			const raisable = ATTRIBUTES.filter((attribute) => stats[attribute] < category.cap);
+			if (raisable.length === 0) return;
+			stats[raisable[Math.floor(Math.random() * raisable.length)]] += STAT_STEP;
+		} else {
+			const lowerable = ATTRIBUTES.filter((attribute) => stats[attribute] > floors[attribute]);
+			if (lowerable.length === 0) return;
+			stats[lowerable[Math.floor(Math.random() * lowerable.length)]] -= STAT_STEP;
+		}
+	}
+}
+
+function generateCardStats(card) {
+	const category = CATEGORIES[card.category];
+	const floors = attributeFloors(card);
+	const stats = {};
+	for (const attribute of ATTRIBUTES) {
+		stats[attribute] = rollStat(floors[attribute], category.cap);
+	}
+	fitTotalBudget(stats, floors, category);
+	return stats;
+}
+
+// A card is supreme when no other card beats it in any attribute
+// (ties do not count as losing). Returns that card, or null.
+function findSupremeCard(cards) {
+	for (const card of cards) {
+		const beaten = cards.some(
+			(other) => other !== card && ATTRIBUTES.some((attribute) => other[attribute] > card[attribute])
+		);
+		if (!beaten) return card;
+	}
+	return null;
+}
+
+// Last-resort fix for a supreme card: shave 0.5 off its strongest
+// attribute (when above its floor), otherwise raise the best rival's
+// weakest attribute. Only used when re-rolling did not resolve it.
+function dethrone(supreme, cards) {
+	const floors = attributeFloors(supreme);
+	const strongest = ATTRIBUTES.reduce((best, attribute) =>
+		supreme[attribute] > supreme[best] ? attribute : best
+	);
+	if (supreme[strongest] > floors[strongest]) {
+		supreme[strongest] -= STAT_STEP;
+		return;
+	}
+	const category = CATEGORIES[supreme.category];
+	const rival = cards
+		.filter((other) => other !== supreme)
+		.sort((a, b) => totalStats(b) - totalStats(a))[0];
+	const weakest = ATTRIBUTES.reduce((worst, attribute) =>
+		rival[attribute] < rival[worst] ? attribute : worst
+	);
+	if (rival[weakest] < category.cap) rival[weakest] += STAT_STEP;
+}
+
+// Checks every balance rule for a generated deck. Returns a list of
+// violations (empty = valid). Add new rules here.
+function validateDeck(cards) {
+	const violations = [];
+	for (const card of cards) {
+		const category = CATEGORIES[card.category];
+		for (const attribute of ATTRIBUTES) {
+			if (card[attribute] < GLOBAL_MIN_ATTRIBUTE) {
+				violations.push(`${card.name}: ${attribute} ${card[attribute]} < ${GLOBAL_MIN_ATTRIBUTE}`);
+			}
+			if (card[attribute] > MAX_ATTRIBUTE) {
+				violations.push(`${card.name}: ${attribute} ${card[attribute]} > ${MAX_ATTRIBUTE}`);
+			}
+		}
+		const total = totalStats(card);
+		if (total < category.total[0] || total > category.total[1]) {
+			violations.push(`${card.name}: total ${total} outside [${category.total[0]}, ${category.total[1]}]`);
+		}
+	}
+	const supreme = findSupremeCard(cards);
+	if (supreme) violations.push(`${supreme.name} is supreme (beats or ties every card in all attributes)`);
+	return violations;
+}
+
+// Rolls fresh stats for all 24 cards and guarantees a valid deck:
+// re-rolls a supreme card until none is left, then nudges as a fallback.
+function generateBalancedDeck() {
+	const cards = CARDS.map((card) => ({ ...card, ...generateCardStats(card) }));
+	for (let attempt = 0; attempt < 50; attempt++) {
+		const supreme = findSupremeCard(cards);
+		if (!supreme) break;
+		Object.assign(supreme, generateCardStats(supreme));
+	}
+	let supreme = findSupremeCard(cards);
+	for (let guard = 0; guard < 20 && supreme; guard++) {
+		dethrone(supreme, cards);
+		supreme = findSupremeCard(cards);
+	}
+	const violations = validateDeck(cards);
+	if (violations.length > 0) console.warn("Unbalanced deck:", violations);
+	return cards;
+}
 
 // ---------------------------------------------------------------------------
 // DOM (queried once, at load)
@@ -378,12 +523,13 @@ function shuffle(array) {
 	return array;
 }
 
-// Shuffles the full deck and splits it evenly between the players.
+// Rolls fresh balanced stats for the match, shuffles the deck and splits
+// it evenly between the players.
 function createDeck() {
 	if (CARDS.length % 2 !== 0) {
 		throw new Error("Deck must have an even number of cards.");
 	}
-	const shuffled = shuffle([...CARDS]);
+	const shuffled = shuffle(generateBalancedDeck());
 	const half = shuffled.length / 2;
 	state.userDeck = shuffled.slice(0, half);
 	state.computerDeck = shuffled.slice(half);
