@@ -22,12 +22,14 @@
 const DEFAULT_IMAGE = "./assets/image/card-placeholder.svg";
 const PLAY_DELAY_MS = 1500; // wait before revealing the round result
 const ELEVATE_MS = 800; // card "elevate" animation length
+const POINTS_TO_WIN = 10; // first to this many points wins the match
+const COMPUTER_PICK_DELAY_MS = 900; // pause so the player sees the computer's pick
 const ATTRIBUTES = ["attack", "agility", "defense"];
 
 const DIALOG_TITLES = {
 	win: "Wow! You've won!",
 	lose: "Sorry, you lost.",
-	tie: "It's a tie!",
+	tie: "It's a tie! Cards go to the pot.",
 	defeat: "You've been defeated...",
 	winner: "Congratulations! You're the winner!"
 };
@@ -432,6 +434,7 @@ const computerAttributeItems = document.querySelectorAll(".attr-computer");
 const radios = document.querySelectorAll("input[name='rad-attr']");
 const dialog = document.getElementById("dialogWinLose");
 const dialogTitle = document.getElementById("dialog-title");
+const turnIndicator = document.getElementById("turn-indicator");
 const dialogContent = document.querySelector(".dialog__content");
 const dialogBackdrop = document.querySelector(".backdrop");
 const dialogButtons = document.querySelector(".dialog__button");
@@ -463,6 +466,8 @@ const state = {
 	computerCard: null,
 	userDeck: [],
 	computerDeck: [],
+	pot: [],
+	picker: "user", // who chooses the attribute this round ("user" | "computer")
 	musicOn: true
 };
 
@@ -470,6 +475,7 @@ const state = {
 // to reveal its result instead of letting it fire on stale cards.
 let playTimeoutId = null;
 let shuffleTimeoutId = null;
+let computerPlayTimeoutId = null;
 
 // ---------------------------------------------------------------------------
 // Small helpers
@@ -481,6 +487,32 @@ const disableElement = (element) => element.setAttribute("disabled", "true");
 function updatePointsDisplay() {
 	displayPointsUser.textContent = String(state.pointsUser);
 	displayPointsComputer.textContent = String(state.pointsComputer);
+}
+
+// Who picks the attribute this round, and how many cards the pot holds.
+function updateTurnIndicator() {
+	const potText =
+		state.pot.length > 0
+			? ` · Pot: ${state.pot.length} card${state.pot.length === 1 ? "" : "s"}`
+			: "";
+	turnIndicator.textContent =
+		state.picker === "user"
+			? `Your turn — pick an attribute${potText}`
+			: `Computer's turn — picking…${potText}`;
+}
+
+function setRadiosEnabled(enabled) {
+	radios.forEach((radio) => {
+		if (enabled) enableElement(radio);
+		else disableElement(radio);
+	});
+}
+
+// The computer always picks its own best attribute (ties keep the first).
+function computerPickAttribute() {
+	return ATTRIBUTES.reduce((best, attribute) =>
+		state.computerCard[attribute] > state.computerCard[best] ? attribute : best
+	);
 }
 
 // ---------------------------------------------------------------------------
@@ -682,19 +714,50 @@ function getWinner(userCard, computerCard, attribute) {
 	return null; // tie
 }
 
+// The winner takes the loser's drawn card plus everything in the pot.
+// Keeping all 24 cards in play is what lets the match be decided by
+// points: if the loser's card vanished instead, the decks would run out
+// long before anyone reached POINTS_TO_WIN.
+function takeSpoils(winner, loserCard) {
+	const winnerDeck = winner === "user" ? state.userDeck : state.computerDeck;
+	const loserDeck = winner === "user" ? state.computerDeck : state.userDeck;
+	removeCard(loserCard, loserDeck);
+	winnerDeck.push(loserCard, ...state.pot);
+	state.pot = [];
+}
+
+// The match ends when someone reaches POINTS_TO_WIN, or when a deck runs
+// out (only possible after a long losing streak, since the winner takes
+// the loser's card — kept as a safety net).
+function isMatchOver(winner) {
+	const points = winner === "user" ? state.pointsUser : state.pointsComputer;
+	const opponentDeck = winner === "user" ? state.computerDeck : state.userDeck;
+	return points >= POINTS_TO_WIN || opponentDeck.length === 0;
+}
+
 function handleVictoryState(winner, userCard, computerCard) {
 	if (winner === userCard) {
 		state.pointsUser++;
-		removeCard(computerCard, state.computerDeck);
-		showDialog(state.computerDeck.length === 0 ? "winner" : "win");
+		takeSpoils("user", computerCard);
+		state.picker = "computer"; // the loser picks the next attribute
+		showDialog(isMatchOver("user") ? "winner" : "win");
 	} else if (winner === computerCard) {
 		state.pointsComputer++;
-		removeCard(userCard, state.userDeck);
-		showDialog(state.userDeck.length === 0 ? "defeat" : "lose");
+		takeSpoils("computer", userCard);
+		state.picker = "user"; // the loser picks the next attribute
+		showDialog(isMatchOver("computer") ? "defeat" : "lose");
 	} else {
-		state.pointsUser++;
-		state.pointsComputer++;
-		showDialog("tie");
+		// Tie: no points for either side; both cards go to the pot for
+		// the next round's winner. If a deck would run out, the side
+		// with cards left wins (safety net — same rule as the sim).
+		state.pot.push(userCard, computerCard);
+		removeCard(userCard, state.userDeck);
+		removeCard(computerCard, state.computerDeck);
+		if (state.userDeck.length === 0 || state.computerDeck.length === 0) {
+			showDialog(state.userDeck.length === 0 ? "defeat" : "winner");
+		} else {
+			showDialog("tie");
+		}
 	}
 }
 
@@ -705,6 +768,7 @@ function checkVictory(userCard, computerCard) {
 	updatePointsDisplay();
 	clearRadios();
 	listCardsRemain();
+	updateTurnIndicator();
 }
 
 // ---------------------------------------------------------------------------
@@ -722,6 +786,7 @@ function resetPoints() {
 function resetState() {
 	clearTimeout(playTimeoutId);
 	clearTimeout(shuffleTimeoutId);
+	clearTimeout(computerPlayTimeoutId);
 	closeDialog();
 	turnOffLegendary();
 	rotateCard(cardUser, viewUser, 0);
@@ -736,6 +801,10 @@ function restartGame() {
 	resetState();
 	resetPoints();
 	clearRadios();
+	state.pot = [];
+	state.picker = "user"; // the player always picks first
+	setRadiosEnabled(true);
+	updateTurnIndicator();
 	try {
 		createDeck();
 	} catch (error) {
@@ -764,7 +833,7 @@ menuStart.addEventListener("click", () => {
 
 btnToggleMusic.addEventListener("click", toggleMainMusic);
 
-playBtn.addEventListener("click", () => {
+function playRound() {
 	const attribute = getAttributeSelected();
 	if (!attribute) return;
 
@@ -776,10 +845,12 @@ playBtn.addEventListener("click", () => {
 
 	clearTimeout(playTimeoutId);
 	playTimeoutId = setTimeout(() => checkVictory(state.userCard, state.computerCard), PLAY_DELAY_MS);
-});
+}
+
+playBtn.addEventListener("click", playRound);
 
 restartBtn.addEventListener("click", () => {
-	if (state.pointsUser !== 0 || state.pointsComputer !== 0) restartGame();
+	if (state.pointsUser !== 0 || state.pointsComputer !== 0 || state.pot.length > 0) restartGame();
 });
 
 shuffleBtn.addEventListener("click", () => {
@@ -797,8 +868,21 @@ shuffleBtn.addEventListener("click", () => {
 		rotateCard(cardUser, viewUser, 180);
 		playFlipSound();
 		updateLegendary(state.userCard, cardUser);
-		enableElement(playBtn);
 		shuffleBtn.classList.remove("load-shuffle");
+		if (state.picker === "computer") {
+			// Computer's turn: it picks its best attribute, the choice
+			// is shown on the radios, then it plays by itself.
+			const attribute = computerPickAttribute();
+			const radio = [...radios].find((candidate) => candidate.value === attribute);
+			if (radio) radio.checked = true;
+			setRadiosEnabled(false);
+			updateTurnIndicator();
+			clearTimeout(computerPlayTimeoutId);
+			computerPlayTimeoutId = setTimeout(playRound, COMPUTER_PICK_DELAY_MS);
+		} else {
+			setRadiosEnabled(true);
+			enableElement(playBtn);
+		}
 	}, SHUFFLE_DELAY_MS);
 });
 
@@ -814,6 +898,8 @@ dialogRestartButton.addEventListener("click", () => {
 // Radio values are fixed ("attack" / "agility" / "defense"), so set them
 // once here instead of on every shuffle. Selecting one also plays the
 // hover sound.
+updateTurnIndicator();
+
 radios.forEach((radio, index) => {
 	radio.value = ATTRIBUTES[index];
 	radio.addEventListener("click", playHoverSound);

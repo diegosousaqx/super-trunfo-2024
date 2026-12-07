@@ -252,6 +252,21 @@ body {
 	left: var(--left-right-pt);
 }
 
+/* Turn indicator: who picks the attribute this round + pot size */
+.turn__indicator {
+	position: absolute;
+	top: 0.5rem;
+	left: 50%;
+	transform: translateX(-50%);
+	font-size: 1rem;
+	font-weight: var(--ft-wg-700);
+	color: var(--st-25-secondary-clr);
+	text-align: center;
+	white-space: nowrap;
+	z-index: 1;
+	pointer-events: none;
+}
+
 .user__points {
 	right: var(--left-right-pt);
 }
@@ -588,6 +603,9 @@ footer a:hover {
 	.points__numbers,
 	.points__title {
 		font-size: 1.5rem;
+	}
+	.turn__indicator {
+		font-size: 0.85rem;
 	}
 	.deck {
 		padding: 0.2rem;
