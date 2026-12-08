@@ -262,7 +262,7 @@
 	transition: background-color 150ms ease;
 }
 
-.card__attr__list label:hover {
+.card__attr__list label:not(:has(input[type="radio"]:checked)):hover {
 	background-color: var(--rq-ash);
 }
 
@@ -369,7 +369,7 @@ input[type="radio"]:checked + .custom-rad::after {
 /* Desktop: cards at clamp(180px, 22vw, 250px) with roomier overlay. */
 @media (min-width: 1024px) {
 	.card__view {
-		width: clamp(180px, min(22vw, 30vh), 250px);
+		width: clamp(180px, min(22vw, 35vh), 250px);
 	}
 
 	.front .middle__front {
