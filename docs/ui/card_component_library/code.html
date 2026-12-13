@@ -1,0 +1,197 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Card — SP-RE Requiem</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'abyss': '#0a0c0e',
+        'coal': '#12161a',
+        'ash': '#1c2228',
+        'concrete': '#3a444d',
+        'fog': '#8b98a3',
+        'bone': '#e8e4d8',
+        'rain': '#5b7a8c',
+        'blood': '#9e1b23',
+        'blood-bright': '#c22733',
+        'rust': '#7a4a2b',
+        'moss': '#6f8f6a',
+        'gold': '#d1b464',
+        'dark-surface': '#0a0c0e',
+        'dark-on-surface': '#e8e4d8',
+        'dark-surface-container-low': '#12161a',
+        'dark-surface-container': '#1c2228',
+        'dark-on-surface-variant': '#8b98a3',
+        'dark-primary': '#e8e4d8',
+        'dark-on-primary': '#0a0c0e',
+        'dark-secondary': '#5b7a8c',
+        'dark-on-secondary': '#030405',
+        'dark-outline': '#3a444d',
+        'dark-error': '#9e1b23',
+        'dark-on-error': '#e8e4d8',
+        'dark-success': '#6f8f6a',
+        'dark-on-success': '#0a0c0e',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '4px',
+        'lg': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Oswald"', 'sans-serif'],
+        'headline': ['"Oswald"', 'sans-serif'],
+        'title': ['"Special Elite"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'hud': ['"Barlow Condensed"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '26px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'hud-lg': ['40px', { lineHeight: '44px', fontWeight: '600' }],
+        'hud-lg-mobile': ['28px', { lineHeight: '32px', fontWeight: '600' }],
+        'hud-sm': ['16px', { lineHeight: '20px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'card-flip': '600ms',
+        'card-shuffle': '500ms',
+        'card-elevate': '630ms',
+        'dialog-enter': '200ms',
+        'selection-pulse': '2500ms',
+        'chevron-bounce': '1200ms',
+      },
+      transitionDelay: {
+        'card-flip': '0ms',
+        'card-shuffle': '0ms',
+        'card-elevate': '0ms',
+        'dialog-enter': '0ms',
+        'selection-pulse': '0ms',
+        'chevron-bounce': '0ms',
+      },
+      transitionTimingFunction: {
+        'card-flip': 'cubic-bezier(0.2, 0, 0, 1)',
+        'card-shuffle': 'ease-out',
+        'card-elevate': 'cubic-bezier(0.2, 0, 0, 1)',
+        'dialog-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'selection-pulse': 'ease-in-out',
+        'chevron-bounce': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=Inter:wght@400;500;600&amp;family=Oswald:wght@600;700&amp;family=Special+Elite&amp;display=swap" rel="stylesheet">
+  <style>
+    .torn-shadow { box-shadow: 3px 3px 0 0 rgba(58, 68, 77, 0.75); }
+    .legendary-gradient { background: linear-gradient(155deg, rgba(235, 209, 134, 0.96) 0%, rgba(209, 180, 100, 0.96) 55%, rgba(188, 155, 72, 0.97) 100%); }
+  </style>
+</head>
+<body class="bg-abyss text-bone font-body p-gutter-xl max-w-5xl mx-auto min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <header class="mb-section border-b border-concrete pb-gutter-lg">
+    <h1 class="font-headline text-headline-lg text-bone uppercase tracking-wider mb-gutter-sm">Card</h1>
+    <p class="font-body text-body-md text-fog">
+      Game cards keep a 1.1 / 1.6 aspect ratio. Face-down backs feature the original SP-RE raven-skull emblem (no Umbrella logo). Face-up cards pair clean character portraits with dark semi-opaque attribute panels. Legendary cards retain their gold border and gradient.
+    </p>
+  </header>
+
+  <section class="mb-section">
+    <h2 class="font-headline text-headline-md text-bone uppercase mb-gutter-xs">card-back (original emblem)</h2>
+    <p class="font-body text-body-sm text-fog mb-gutter-lg">
+      Used for unflipped CPU and player decks. Coal surface with concrete border and bone raven-skull emblem.
+    </p>
+    <div class="flex flex-wrap items-start gap-gutter-xl">
+      <!-- COMPONENT: card-back -->
+      <article data-component-id="card-back" data-component-type="card" data-component-variant="outlined" class="w-[220px] aspect-[11/16] rounded bg-coal border border-concrete torn-shadow flex flex-col items-center justify-center p-gutter-lg gap-gutter-md relative overflow-hidden">
+        <svg viewBox="0 0 120 120" class="w-24 h-24 text-bone" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="60" cy="60" r="48" stroke-dasharray="14 4 24 3 10 5" opacity="0.85"></circle>
+          <circle cx="60" cy="60" r="41" stroke-dasharray="6 6" opacity="0.4"></circle>
+          <path d="M44 46 C44 34, 76 34, 76 46 C78 56, 72 64, 66 68 L66 80 L60 88 L54 80 L54 68 C48 64, 42 56, 44 46 Z" fill="#1c2228" stroke="currentColor" stroke-width="2.2"></path>
+          <circle cx="52" cy="50" r="4" fill="#0a0c0e" stroke="currentColor" stroke-width="1.5"></circle>
+          <circle cx="68" cy="50" r="4" fill="#0a0c0e" stroke="currentColor" stroke-width="1.5"></circle>
+          <path d="M58 62 L60 57 L62 62 Z" fill="currentColor"></path>
+          <path d="M52 72 L68 72" stroke-width="1.5" opacity="0.8"></path>
+        </svg>
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-bone tracking-widest uppercase">SP-RE</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-fog uppercase tracking-widest">Requiem File</span>
+      </article>
+
+      <!-- COMPONENT: card-face-up -->
+      <article data-component-id="card-face-up" data-component-type="card" data-component-variant="elevated" class="w-[220px] aspect-[11/16] rounded bg-coal border border-concrete torn-shadow relative overflow-hidden flex flex-col justify-end">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCgFtbJCai_8DgMHlp7kNGPXMsW9lR0O4GxvrCZF5-amQKHECZ6BmHuLPFgIU5M29tKJ6WWGAW82J4mjmjUyHrelGAX0sOkch3J7t1494VdB53HIWfgm3uWYzUKi2hcsJSJPQ5jSQP0oxmvlNsFr0-sONGF7SLhgXJ1e9_7S35iWzlJADRAqDxiC4tlSlPuX9Fq1mz9EiVYiI-u6gH3dCoczF-2F3lh1jaqD1PjSaV7rD9WlPQVBwz8L0FN" alt="Claire Redfield" class="absolute inset-0 w-full h-full object-cover object-top">
+        <div class="relative z-10 bg-abyss/90 border-t border-concrete p-gutter-sm flex flex-col gap-gutter-xs">
+          <header class="text-center pb-gutter-xs border-b border-concrete/60">
+            <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-bone uppercase tracking-wide">Claire Redfield</h3>
+          </header>
+          <div class="flex flex-col gap-gutter-xs" role="radiogroup" aria-label="Attributes">
+            <button type="button" class="w-full flex items-center justify-between px-gutter-sm py-1 rounded-sm text-bone hover:bg-ash transition-colors">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm lowercase">attack:</span>
+              <span data-design-text-token="hud-sm" class="font-hud text-hud-sm tabular-nums">6.5</span>
+            </button>
+            <button type="button" aria-pressed="true" class="w-full flex items-center justify-between px-gutter-sm py-1 rounded-sm bg-bone text-abyss font-semibold">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm lowercase">agility:</span>
+              <span data-design-text-token="hud-sm" class="font-hud text-hud-sm tabular-nums">9</span>
+            </button>
+            <button type="button" class="w-full flex items-center justify-between px-gutter-sm py-1 rounded-sm text-bone hover:bg-ash transition-colors">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm lowercase">defense:</span>
+              <span data-design-text-token="hud-sm" class="font-hud text-hud-sm tabular-nums">9</span>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- COMPONENT: card-legendary -->
+      <article data-component-id="card-legendary" data-component-type="card" data-component-variant="elevated" class="w-[220px] aspect-[11/16] rounded bg-coal border-2 border-gold torn-shadow relative overflow-hidden flex flex-col justify-end">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrD8I3Yvl0eIMQFIEZ7LNUxMyQ05P7Z9UchDUd-Fwj-XAbNNIk57vkGtGbTVetOR6AQ5WCN2r_cSnzvIHjHlYJRiwNwbeTJtc8XaFarosUDMz1azzW9e0SjR1Mwbym99dB2fHs6FkHv0hMeAuBND3tp0P8tHGuYsOKMT-bXlcaxKkLCHgCXY_ytYVKMp7p69V5Al-ZupBwYtrJoE7ZMgzXPWDh7Z0KTB6fI0WAKQMR2-BLZRApfyLo5zlw" alt="Albert Wesker" class="absolute inset-0 w-full h-full object-cover object-top">
+        <div class="relative z-10 legendary-gradient border-t border-gold p-gutter-sm flex flex-col gap-gutter-xs text-abyss">
+          <header class="text-center pb-gutter-xs border-b border-abyss/25">
+            <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-abyss uppercase tracking-wide">Albert Wesker</h3>
+          </header>
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="w-full flex items-center justify-between px-gutter-sm py-1 rounded-sm">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm lowercase font-medium">attack:</span>
+              <span data-design-text-token="hud-sm" class="font-hud text-hud-sm tabular-nums">10</span>
+            </div>
+            <div class="w-full flex items-center justify-between px-gutter-sm py-1 rounded-sm">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm lowercase font-medium">agility:</span>
+              <span data-design-text-token="hud-sm" class="font-hud text-hud-sm tabular-nums">9.5</span>
+            </div>
+            <div class="w-full flex items-center justify-between px-gutter-sm py-1 rounded-sm">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm lowercase font-medium">defense:</span>
+              <span data-design-text-token="hud-sm" class="font-hud text-hud-sm tabular-nums">8.5</span>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+
+
+</body></html>

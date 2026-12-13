@@ -1,0 +1,252 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SP-RE — Main Menu (Desktop)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'abyss': '#0a0c0e',
+        'coal': '#12161a',
+        'ash': '#1c2228',
+        'concrete': '#3a444d',
+        'fog': '#8b98a3',
+        'bone': '#e8e4d8',
+        'rain': '#5b7a8c',
+        'blood': '#9e1b23',
+        'blood-bright': '#c22733',
+        'rust': '#7a4a2b',
+        'moss': '#6f8f6a',
+        'gold': '#d1b464',
+        'dark-surface': '#0a0c0e',
+        'dark-on-surface': '#e8e4d8',
+        'dark-surface-container-low': '#12161a',
+        'dark-surface-container': '#1c2228',
+        'dark-on-surface-variant': '#8b98a3',
+        'dark-primary': '#e8e4d8',
+        'dark-on-primary': '#0a0c0e',
+        'dark-secondary': '#5b7a8c',
+        'dark-on-secondary': '#030405',
+        'dark-outline': '#3a444d',
+        'dark-error': '#9e1b23',
+        'dark-on-error': '#e8e4d8',
+        'dark-success': '#6f8f6a',
+        'dark-on-success': '#0a0c0e',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '4px',
+        'lg': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Oswald"', 'sans-serif'],
+        'headline': ['"Oswald"', 'sans-serif'],
+        'title': ['"Special Elite"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'hud': ['"Barlow Condensed"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '26px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'hud-lg': ['40px', { lineHeight: '44px', fontWeight: '600' }],
+        'hud-lg-mobile': ['28px', { lineHeight: '32px', fontWeight: '600' }],
+        'hud-sm': ['16px', { lineHeight: '20px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'card-flip': '600ms',
+        'card-shuffle': '500ms',
+        'card-elevate': '630ms',
+        'dialog-enter': '200ms',
+        'selection-pulse': '2500ms',
+        'chevron-bounce': '1200ms',
+      },
+      transitionDelay: {
+        'card-flip': '0ms',
+        'card-shuffle': '0ms',
+        'card-elevate': '0ms',
+        'dialog-enter': '0ms',
+        'selection-pulse': '0ms',
+        'chevron-bounce': '0ms',
+      },
+      transitionTimingFunction: {
+        'card-flip': 'cubic-bezier(0.2, 0, 0, 1)',
+        'card-shuffle': 'ease-out',
+        'card-elevate': 'cubic-bezier(0.2, 0, 0, 1)',
+        'dialog-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'selection-pulse': 'ease-in-out',
+        'chevron-bounce': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=Inter:wght@400;500;600&amp;family=Oswald:wght@600;700&amp;family=Special+Elite&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .torn-shadow { box-shadow: 2px 2px 0 0 #3a444d; }
+    .torn-shadow-lg { box-shadow: 3px 3px 0 0 rgba(58, 68, 77, 0.8); }
+    .rust-sheen { background-image: linear-gradient(135deg, rgba(122, 74, 43, 0.22) 0%, rgba(18, 22, 26, 0.9) 55%, rgba(122, 74, 43, 0.14) 100%); }
+    .rain-layer {
+      background-image: repeating-linear-gradient(
+        102deg,
+        transparent 0px,
+        transparent 18px,
+        rgba(139, 152, 163, 0.08) 18px,
+        rgba(139, 152, 163, 0.08) 19px
+      );
+      animation: rain-fall 12s linear infinite;
+    }
+    @keyframes rain-fall {
+      from { transform: translateY(-48px); }
+      to { transform: translateY(48px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .rain-layer { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-abyss text-bone font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- App Shell Header (56px real flex bar) -->
+  <header class="h-[56px] bg-coal border-b border-concrete px-gutter-lg flex items-center justify-between relative z-20 shrink-0">
+    <div class="flex items-center gap-gutter-sm">
+      <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-bone uppercase tracking-wider">SP<span class="text-blood-bright">-</span>RE</span>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm text-fog uppercase tracking-widest hidden sm:inline">Super Trumps · Requiem</span>
+    </div>
+    <div class="flex items-center gap-gutter-sm">
+      <!-- COMPONENT: button-icon (Help) -->
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open tutorial" title="How to play" class="w-[44px] h-[44px] rounded bg-abyss text-bone border border-concrete inline-flex items-center justify-center transition-colors hover:border-rain focus-visible:outline focus-visible:outline-2 focus-visible:outline-rain focus-visible:outline-offset-2">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">help</span>
+      </button>
+
+      <!-- COMPONENT: button-icon-music-on (Mute) -->
+      <button id="mute-btn" data-component-id="button-icon-music-on" data-component-type="button" data-component-variant="icon" type="button" aria-label="Music on/off" aria-pressed="true" title="Music on/off" class="relative w-[44px] h-[44px] rounded bg-abyss text-bone border border-concrete inline-flex items-center justify-center transition-colors hover:border-rain focus-visible:outline focus-visible:outline-2 focus-visible:outline-rain focus-visible:outline-offset-2">
+        <span id="mute-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">music_note</span>
+        <span id="mute-dot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-blood" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Menu Stage -->
+  <main class="relative flex-1 flex items-center justify-center px-gutter-lg py-section overflow-hidden">
+    <img src="https://lh3.googleusercontent.com/aida/ALJJyrAQN3XWt4En3m4vIHbqFVF7t-_84c6KpG518UoAFpY03IDeVwwjswSvDxnXqV217_kPMMthmwQFZNK1AuCEVC2n1cAC2_5QVy1ptgEXoBEwU34W9oQlijuoqozsuW-zunE7ivTfZo1MJNgzJf6VXNocVD2xiizziJh3OWF_TGpw4nxgv9h2qEoc9ua-_ssRGuer0PMnIo4-1362gj3O0TuOx5SzxnU7dbg-6xaBkJa3" alt class="absolute inset-0 w-full h-full object-cover opacity-45 pointer-events-none select-none" aria-hidden="true">
+    <div class="absolute inset-0 bg-abyss/75 pointer-events-none" aria-hidden="true"></div>
+    <div class="rain-layer absolute -inset-y-12 inset-x-0 pointer-events-none opacity-60" aria-hidden="true"></div>
+
+    <!-- Center Focal Block -->
+    <section aria-label="Main Menu" class="relative z-10 w-full max-w-xl flex flex-col items-center text-center gap-gutter-xl">
+
+      <!-- Wordmark with Original Blood Splatter Accent -->
+      <div class="relative flex flex-col items-center gap-gutter-sm py-gutter-md">
+        <svg viewBox="0 0 320 120" class="w-80 h-32 absolute -top-2 left-1/2 -translate-x-1/2 text-blood opacity-50 pointer-events-none" fill="currentColor" aria-hidden="true">
+          <path d="M98 42 C112 24, 152 28, 174 38 C196 48, 224 32, 236 52 C244 66, 220 82, 198 78 C176 74, 154 92, 128 84 C102 76, 84 60, 98 42 Z"></path>
+          <circle cx="72" cy="54" r="6"></circle>
+          <circle cx="252" cy="40" r="5"></circle>
+          <circle cx="242" cy="84" r="4"></circle>
+          <circle cx="110" cy="96" r="3"></circle>
+          <path d="M160 78 L162 106 C162 110, 158 110, 158 106 Z"></path>
+          <path d="M204 74 L206 96 C206 99, 203 99, 203 96 Z"></path>
+        </svg>
+
+        <span data-design-text-token="label-sm" class="relative z-10 font-label text-label-sm text-fog uppercase tracking-widest">Super Trumps · Edition 2026</span>
+        <h1 data-design-text-token="display-lg" class="relative z-10 font-display text-display-lg text-bone uppercase tracking-tight">
+          SP-RE <span class="text-fog">REQUIEM</span>
+        </h1>
+        <p data-design-text-token="title-md" class="relative z-10 font-title text-title-md text-fog max-w-md text-pretty">
+          &#34;A requiem for the dead. A nightmare for the living.&#34;
+        </p>
+      </div>
+
+      <!-- Primary & Ghost Actions -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-gutter-md w-full max-w-md">
+        <!-- COMPONENT: button-primary -->
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="min-h-[48px] flex-1 px-gutter-xl py-gutter-sm rounded bg-bone text-abyss border border-concrete torn-shadow font-label text-label-lg uppercase tracking-wider inline-flex items-center justify-center gap-gutter-sm transition-colors hover:bg-bone/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rain focus-visible:outline-offset-2">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">play_arrow</span>
+          <span data-design-text-token="label-lg">Start</span>
+        </button>
+
+        <!-- COMPONENT: button-secondary -->
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="min-h-[48px] flex-1 px-gutter-xl py-gutter-sm rounded bg-coal rust-sheen text-bone border border-concrete torn-shadow font-label text-label-lg uppercase tracking-wider inline-flex items-center justify-center gap-gutter-sm transition-colors hover:border-rain focus-visible:outline focus-visible:outline-2 focus-visible:outline-rain focus-visible:outline-offset-2">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu_book</span>
+          <span data-design-text-token="label-lg">Help</span>
+        </button>
+      </div>
+
+      <!-- Content Warning Block (§8 in fog text) -->
+      <aside aria-label="Content Advisory" class="w-full max-w-md bg-coal/90 border border-concrete rounded p-gutter-md torn-shadow text-left flex items-start gap-gutter-sm">
+        <span class="material-symbols-outlined text-[20px] text-fog shrink-0 mt-0.5" aria-hidden="true">warning</span>
+        <div class="flex flex-col gap-1">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-bone uppercase tracking-wider">Content Advisory</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-fog text-pretty">
+            This fan-made card game features survival horror themes, intense audio, and character portraits from the Resident Evil universe. First to 10 points wins.
+          </p>
+        </div>
+      </aside>
+
+    </section>
+  </main>
+
+  <!-- Footer (flows naturally after main) -->
+  <footer class="bg-coal border-t border-concrete px-gutter-lg py-gutter-md relative z-20">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-gutter-md text-center sm:text-left">
+      <div class="flex flex-col gap-1">
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-bone uppercase tracking-wider">SP-RE</span>
+        <a href="#repo" data-design-text-token="body-sm" class="font-body text-body-sm text-fog hover:text-rain underline-offset-4 hover:underline">Go to repository</a>
+      </div>
+      <div class="flex flex-col items-center gap-1">
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-bone">Created By Diego Sousa</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-fog">GitHub · LinkedIn</span>
+      </div>
+      <div class="max-w-xs text-center sm:text-right">
+        <p data-design-text-token="label-sm" class="font-label text-label-sm text-fog">
+          &#34;Resident Evil&#34; Is A Trademark Of Capcom Co., Ltd. All Rights Reserved.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const muteBtn = document.getElementById('mute-btn');
+      const muteIcon = document.getElementById('mute-icon');
+      const muteDot = document.getElementById('mute-dot');
+      muteBtn.addEventListener('click', () => {
+        const isPlaying = muteBtn.getAttribute('aria-pressed') === 'true';
+        muteBtn.setAttribute('aria-pressed', String(!isPlaying));
+        muteIcon.textContent = isPlaying ? 'music_off' : 'music_note';
+        muteBtn.classList.toggle('text-fog', isPlaying);
+        muteBtn.classList.toggle('text-bone', !isPlaying);
+        muteDot.classList.toggle('hidden', isPlaying);
+      });
+    })();
+  </script>
+
+
+</body></html>

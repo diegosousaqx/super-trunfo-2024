@@ -1,0 +1,284 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tutorial Carousel — SP-RE Requiem</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'abyss': '#0a0c0e',
+        'coal': '#12161a',
+        'ash': '#1c2228',
+        'concrete': '#3a444d',
+        'fog': '#8b98a3',
+        'bone': '#e8e4d8',
+        'rain': '#5b7a8c',
+        'blood': '#9e1b23',
+        'blood-bright': '#c22733',
+        'rust': '#7a4a2b',
+        'moss': '#6f8f6a',
+        'gold': '#d1b464',
+        'dark-surface': '#0a0c0e',
+        'dark-on-surface': '#e8e4d8',
+        'dark-surface-container-low': '#12161a',
+        'dark-surface-container': '#1c2228',
+        'dark-on-surface-variant': '#8b98a3',
+        'dark-primary': '#e8e4d8',
+        'dark-on-primary': '#0a0c0e',
+        'dark-secondary': '#5b7a8c',
+        'dark-on-secondary': '#030405',
+        'dark-outline': '#3a444d',
+        'dark-error': '#9e1b23',
+        'dark-on-error': '#e8e4d8',
+        'dark-success': '#6f8f6a',
+        'dark-on-success': '#0a0c0e',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '4px',
+        'lg': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Oswald"', 'sans-serif'],
+        'headline': ['"Oswald"', 'sans-serif'],
+        'title': ['"Special Elite"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'hud': ['"Barlow Condensed"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '26px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'hud-lg': ['40px', { lineHeight: '44px', fontWeight: '600' }],
+        'hud-lg-mobile': ['28px', { lineHeight: '32px', fontWeight: '600' }],
+        'hud-sm': ['16px', { lineHeight: '20px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'card-flip': '600ms',
+        'card-shuffle': '500ms',
+        'card-elevate': '630ms',
+        'dialog-enter': '200ms',
+        'selection-pulse': '2500ms',
+        'chevron-bounce': '1200ms',
+      },
+      transitionDelay: {
+        'card-flip': '0ms',
+        'card-shuffle': '0ms',
+        'card-elevate': '0ms',
+        'dialog-enter': '0ms',
+        'selection-pulse': '0ms',
+        'chevron-bounce': '0ms',
+      },
+      transitionTimingFunction: {
+        'card-flip': 'cubic-bezier(0.2, 0, 0, 1)',
+        'card-shuffle': 'ease-out',
+        'card-elevate': 'cubic-bezier(0.2, 0, 0, 1)',
+        'dialog-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'selection-pulse': 'ease-in-out',
+        'chevron-bounce': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=Inter:wght@400;500;600&amp;family=Oswald:wght@600;700&amp;family=Special+Elite&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .torn-shadow-lg { box-shadow: 3px 3px 0 0 rgba(58, 68, 77, 0.8); }
+    .carousel-track {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .carousel-track::-webkit-scrollbar { display: none; }
+    @keyframes chevron-bounce {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(5px); }
+    }
+    .chevron-bounce {
+      animation: chevron-bounce 1.2s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .chevron-bounce { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-abyss text-bone font-body p-gutter-md">
+
+  <div role="region" aria-roledescription="carousel" aria-label="How to play SP-RE" tabindex="0" id="carousel-root" class="w-full max-w-lg mx-auto rounded bg-coal text-bone border border-concrete torn-shadow-lg p-gutter-lg flex flex-col gap-gutter-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-rain">
+    <header class="flex items-center justify-between border-b border-concrete pb-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[20px] text-fog" aria-hidden="true">menu_book</span>
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-bone uppercase tracking-wider">Field Manual</h1>
+      </div>
+      <span id="slide-counter" data-design-text-token="hud-sm" class="font-hud text-hud-sm text-fog tabular-nums">1 / 5</span>
+    </header>
+
+    <div class="relative">
+      <div id="carousel-track" class="carousel-track flex overflow-x-auto snap-x snap-mandatory scroll-smooth">
+        <section class="min-w-full snap-start flex flex-col gap-gutter-sm py-gutter-sm pr-gutter-xl" aria-label="Slide 1 of 5">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[32px] text-bone" aria-hidden="true">gps_fixed</span>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-bone uppercase">1. The goal</h2>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-bone">
+            Be the first to 10 points. Points win the match — not the cards.
+          </p>
+          <p data-design-text-token="title-md" class="font-title text-title-md text-fog">
+            File Note #01 — Survive the draw.
+          </p>
+        </section>
+
+        <section class="min-w-full snap-start flex flex-col gap-gutter-sm py-gutter-sm pr-gutter-xl" aria-label="Slide 2 of 5">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[32px] text-bone" aria-hidden="true">shuffle</span>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-bone uppercase">2. Your cards</h2>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-bone">
+            You and the computer get 12 cards each. Stats are drawn fresh every match, so no card is unbeatable.
+          </p>
+          <p data-design-text-token="title-md" class="font-title text-title-md text-fog">
+            File Note #02 — Trust no stat line.
+          </p>
+        </section>
+
+        <section class="min-w-full snap-start flex flex-col gap-gutter-sm py-gutter-sm pr-gutter-xl" aria-label="Slide 3 of 5">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[32px] text-bone" aria-hidden="true">touch_app</span>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-bone uppercase">3. Play a round</h2>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-bone">
+            Shuffle for a random card. Whoever lost the last round picks the attribute — you pick first. Highest value wins and takes the loser&#39;s card.
+          </p>
+        </section>
+
+        <section class="min-w-full snap-start flex flex-col gap-gutter-sm py-gutter-sm pr-gutter-xl" aria-label="Slide 4 of 5">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[32px] text-bone" aria-hidden="true">layers</span>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-bone uppercase">4. Ties &amp; the pot</h2>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-bone">
+            On a tie nobody scores — both cards go to the pot. The next winner takes them all.
+          </p>
+        </section>
+
+        <section class="min-w-full snap-start flex flex-col gap-gutter-sm py-gutter-sm pr-gutter-xl" aria-label="Slide 5 of 5">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[32px] text-bone" aria-hidden="true">emoji_events</span>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-bone uppercase">5. Winning</h2>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-bone">
+            Win a round, score 1 point. First to 10 takes the match.
+          </p>
+        </section>
+      </div>
+
+      <!-- Swipe Hint Chevron (§9) -->
+      <button id="next-slide-chevron" type="button" aria-label="Next slide" class="chevron-bounce absolute right-0 top-1/2 -translate-y-1/2 w-[44px] h-[44px] inline-flex items-center justify-center text-bone/90 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-rain rounded">
+        <span class="material-symbols-outlined text-[28px]" aria-hidden="true">chevron_right</span>
+      </button>
+    </div>
+
+    <footer class="flex items-center justify-between pt-gutter-sm border-t border-concrete">
+      <div id="carousel-dots" class="flex items-center gap-gutter-xs">
+        <button type="button" data-slide="0" aria-label="Go to slide 1" class="dot-btn w-3 h-3 rounded-full bg-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-rain"></button>
+        <button type="button" data-slide="1" aria-label="Go to slide 2" class="dot-btn w-3 h-3 rounded-full border border-concrete focus-visible:outline focus-visible:outline-2 focus-visible:outline-rain"></button>
+        <button type="button" data-slide="2" aria-label="Go to slide 3" class="dot-btn w-3 h-3 rounded-full border border-concrete focus-visible:outline focus-visible:outline-2 focus-visible:outline-rain"></button>
+        <button type="button" data-slide="3" aria-label="Go to slide 4" class="dot-btn w-3 h-3 rounded-full border border-concrete focus-visible:outline focus-visible:outline-2 focus-visible:outline-rain"></button>
+        <button type="button" data-slide="4" aria-label="Go to slide 5" class="dot-btn w-3 h-3 rounded-full border border-concrete focus-visible:outline focus-visible:outline-2 focus-visible:outline-rain"></button>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm">
+        <button id="prev-btn" type="button" aria-label="Previous slide" class="w-[44px] h-[44px] rounded bg-abyss text-bone border border-concrete inline-flex items-center justify-center hover:border-rain focus-visible:outline focus-visible:outline-2 focus-visible:outline-rain">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
+        </button>
+        <button id="cta-btn" type="button" class="min-h-[44px] px-gutter-md rounded bg-coal text-bone border border-concrete font-label text-label-lg uppercase hover:border-rain focus-visible:outline focus-visible:outline-2 focus-visible:outline-rain">
+          <span id="cta-label" data-design-text-token="label-lg">Skip</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.getElementById('carousel-root');
+      const track = document.getElementById('carousel-track');
+      const counter = document.getElementById('slide-counter');
+      const dots = document.querySelectorAll('.dot-btn');
+      const chevron = document.getElementById('next-slide-chevron');
+      const prevBtn = document.getElementById('prev-btn');
+      const ctaBtn = document.getElementById('cta-btn');
+      const ctaLabel = document.getElementById('cta-label');
+      let chevronDismissed = false;
+      let currentIdx = 0;
+
+      function goTo(index) {
+        currentIdx = Math.max(0, Math.min(4, index));
+        track.scrollTo({ left: currentIdx * track.clientWidth, behavior: 'smooth' });
+      }
+
+      function updateUI(index) {
+        currentIdx = index;
+        counter.textContent = (index + 1) + ' / 5';
+        dots.forEach((d, i) => {
+          d.classList.toggle('bg-bone', i === index);
+          d.classList.toggle('border', i !== index);
+          d.classList.toggle('border-concrete', i !== index);
+        });
+        if (index > 0 && !chevronDismissed) {
+          chevronDismissed = true;
+          chevron.classList.add('hidden');
+        }
+        if (index === 4) {
+          ctaLabel.textContent = "Let's play";
+          ctaBtn.classList.remove('bg-coal', 'text-bone');
+          ctaBtn.classList.add('bg-bone', 'text-abyss');
+        } else {
+          ctaLabel.textContent = 'Skip';
+          ctaBtn.classList.add('bg-coal', 'text-bone');
+          ctaBtn.classList.remove('bg-bone', 'text-abyss');
+        }
+      }
+
+      track.addEventListener('scroll', () => {
+        const idx = Math.round(track.scrollLeft / track.clientWidth);
+        updateUI(idx);
+      });
+
+      dots.forEach((d) => d.addEventListener('click', () => goTo(Number(d.dataset.slide))));
+      chevron.addEventListener('click', () => goTo(currentIdx + 1));
+      prevBtn.addEventListener('click', () => goTo(currentIdx - 1));
+      root.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') goTo(currentIdx + 1);
+        if (e.key === 'ArrowLeft') goTo(currentIdx - 1);
+      });
+    })();
+  </script>
+
+
+</body></html>
